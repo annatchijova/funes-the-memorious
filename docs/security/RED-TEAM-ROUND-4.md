@@ -3,7 +3,7 @@
 ## Red Team Round 4
 **Date:** 2026-11-18  **Method:** Abductive Engineering (A–D–I) + Red-Team Auditing (Round 3 — invariants & emergent/architectural composition)
 **Scope:** collector, independent verifier, signing/trust (host-only C code). QNX out of scope (Level 2 BLOCKED, no SDP).
-**Base:** branch `qnx-hackathon-submission` @ `49264cc189bda9c580581c8b7201750d76cb5673`
+**Base:** branch `qnx-project-sprint-delivery` @ `49264cc189bda9c580581c8b7201750d76cb5673`
 **Reproducible evidence:** manual inductions below; regression checks appended to `tests/run_tests.sh`.
 
 ## Threat model
@@ -38,7 +38,7 @@ CODE FACT · PLAUSIBLE HYPOTHESIS · CONFIRMED BY INDUCTION · FALSIFIED
   - `add-test` / `import-test`: reseal after adding records; do not touch `signatures/` — safe.
   Only `cmd_sign` truncates blindly.
 - **Bypass the fix:** If the fix is "refuse `sign` when `signatures/` already exists", an attacker could `rm -rf signatures/` before re-signing — but that breaks `SEAL.txt` unless they reseal, which requires recomputing the manifest hash (they can, since they control the bundle). The stronger fix: `sign` must record that re-signing occurred, or refuse unless an explicit `--force` is given, and `verify` must report a re-signal when signature material was replaced after sealing. Out of scope for this round; recorded as a recommendation.
-- **Blast radius:** Any workflow where a bundle is signed and later re-signed (key rotation, CI re-signing, multiple maintainers). For the QNX hackathon submission, this affects the `funes sign` step in the reviewer workflow (`funes keygen → sign → verify --trusted-key`).
+- **Blast radius:** Any workflow where a bundle is signed and later re-signed (key rotation, CI re-signing, multiple maintainers). For the QNX project-sprint delivery, this affects the `funes sign` step in the reviewer workflow (`funes keygen → sign → verify --trusted-key`).
 
 ### RT4-02 — QNX presence flags fabricable from environment alone
 **Severity:** Medium  **Epistemic level:** CONFIRMED BY INDUCTION  **Bucket:** vulnerability (evidence overclaiming / architecture)
@@ -54,7 +54,7 @@ CODE FACT · PLAUSIBLE HYPOTHESIS · CONFIRMED BY INDUCTION · FALSIFIED
   - `cmd_add_test` / `cmd_import-test`: write `test.N.runtime=host` (the only real value today); no QNX target runtime path exists.
   Only `cmd_capture` writes `qnx.*_present` into sealed manifest.
 - **Bypass the fix:** If the fix is "require `qcc` in PATH before setting `qnx.target_present=1`", an attacker could plant a fake `qcc` earlier in PATH. The robust fix: do not record `qnx.target_present=1` unless a genuine QNX target artifact hash exists in the bundle (Level 2 dependency). Until Level 2 is unblocked, `qnx.target_present` should remain `0` and `qnx.host_present` should reflect only an actual SDP discovery, not a bare env var.
-- **Blast radius:** Directly affects the QNX Global Hackathon submission criteria ("genuinely builds for or runs on QNX 8.0, not merely that QNX 8.0 is named in the README"). A bundle with fabricated QNX flags would fail the "genuine QNX build/run" requirement if presented as QNX evidence.
+- **Blast radius:** Directly affects the QNX Global project-sprint delivery criteria ("genuinely builds for or runs on QNX 8.0, not merely that QNX 8.0 is named in the README"). A bundle with fabricated QNX flags would fail the "genuine QNX build/run" requirement if presented as QNX evidence.
 
 ## Discarded (non-exploitable) vectors
 
