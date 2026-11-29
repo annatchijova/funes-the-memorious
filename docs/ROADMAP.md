@@ -432,7 +432,7 @@ limitation matrix; no known parser crash remains untriaged.
 **Observable demo.** Fresh-clone build, test, and release verification from
 the documented commands alone.
 
-**Status: PARTIAL.** Done: a libFuzzer harness for the two places this
+**Work completed in this level.** A libFuzzer harness for the two places this
 codebase parses untrusted bytes from scratch (the manifest tokenizer and
 the Level 4 JSON test-report parser), each with a seed corpus built from
 real captured bytes plus targeted adversarial variants, and a bounded

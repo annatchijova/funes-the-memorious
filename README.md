@@ -277,6 +277,7 @@ funes-the-memorious/
 make            # build bin/funes and bin/funes-verify (-Wall -Wextra -Werror)
 make test       # 142-check host suite: integration + adversarial cases
 make qnx-contract # contract-only fake-qcc harness; never real QNX evidence
+make cases        # regenerate the UI's evidence cases from real runs
 make clean
 ```
 

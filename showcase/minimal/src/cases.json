@@ -1,0 +1,248 @@
+{
+  "schema": "funes-evidence-cases/1",
+  "generatedAtUtc": "2026-11-29T04:32:29Z",
+  "generatedBy": "scripts/gen_cases.sh",
+  "provenance": {
+    "hostKernel": "Linux 6.14.0-37-generic x86_64",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "sourceCommit": "eab2d117b7f935ffa725dea0eee76d4db7905c33",
+    "sourceDirty": true,
+    "collectorSha256": "5e68fb776d063e56bafb2d2bc99edfae769b202de2e97650d71d75c3290b4952",
+    "verifierSha256": "5f2ce4c3ce44a04121fc604c0d25b3ba5593fc472c95ddb1188e69dde716ebea",
+    "qnxToolchainStatus": "NOT_FOUND"
+  },
+  "verifierLimitations": "integrity is not authenticity; authenticity would not prove execution; validity does not certify software safety",
+  "cases": [
+    {
+      "id": "C01",
+      "title": "Real host build succeeds",
+      "state": "VERIFIED_HOST_ONLY",
+      "statusLabel": "VERIFIED HOST ONLY",
+      "summary": "A real compiler produced a real artifact, the collector captured the run, and the independent verifier accepted the bundle offline.",
+      "command": "funes capture --out $WORK/b01 --source $WORK/work/main.c --artifact $WORK/work/app:target-executable -- gcc -std=c11 -Wall -Wextra -Werror -O2 -o $WORK/work/app $WORK/work/main.c",
+      "observed": [
+        { "label": "collector exit status", "value": "0" },
+        { "label": "build exit status recorded", "value": "0" },
+        { "label": "artifact SHA-256", "value": "9f3834583c5b7a7724cd772cbb50e0e4e746b10e5636ddd64013f01b1881a9d9" },
+        { "label": "observed test exit status", "value": "0" },
+        { "label": "test runtime token", "value": "host" }
+      ],
+      "verifier": {
+        "command": "funes-verify $WORK/b01",
+        "exitStatus": 0,
+        "lines": [
+          "integrity_status=INTEGRITY_VALID",
+          "signature_status=NOT_PRESENT",
+          "signer_trust_status=NOT_APPLICABLE",
+          "artifact_status=ALL_PRESENT",
+          "test_observation_status=OBSERVED",
+          "qnx_toolchain_status=RECORDED_ABSENT_FLAGS"
+        ]
+      },
+      "proves": "The recorded host build and its observed test are internally consistent and independently verifiable.",
+      "doesNotProve": "Nothing about a QNX target build, target execution, or software safety."
+    },
+    {
+      "id": "C02",
+      "title": "Real build fails",
+      "state": "VERIFIED_HOST_ONLY",
+      "statusLabel": "VERIFIED HOST ONLY",
+      "summary": "A genuinely broken source file was compiled. The compiler failed, and the failure was sealed as evidence instead of being discarded.",
+      "command": "funes capture --out $WORK/b02 --source $WORK/work/broken.c -- gcc -std=c11 -Wall -Wextra -Werror -O2 -o $WORK/work/broken $WORK/work/broken.c",
+      "observed": [
+        { "label": "collector exit status (mirrors gcc)", "value": "1" },
+        { "label": "build exit status recorded", "value": "1" },
+        { "label": "captured output blobs", "value": "2" },
+        { "label": "artifact records", "value": "0" }
+      ],
+      "verifier": {
+        "command": "funes-verify $WORK/b02",
+        "exitStatus": 0,
+        "lines": [
+          "integrity_status=INTEGRITY_VALID",
+          "signature_status=NOT_PRESENT",
+          "signer_trust_status=NOT_APPLICABLE",
+          "artifact_status=ALL_PRESENT",
+          "test_observation_status=NO_TEST_RECORD",
+          "qnx_toolchain_status=RECORDED_ABSENT_FLAGS"
+        ]
+      },
+      "proves": "A failed build was observed and preserved verbatim; the bundle is still integrity-valid as a record of that failure.",
+      "doesNotProve": "That the code can be built. A verifiable bundle is not a passing build."
+    },
+    {
+      "id": "C03",
+      "title": "Real test failure is preserved",
+      "state": "VERIFIED_HOST_ONLY",
+      "statusLabel": "VERIFIED HOST ONLY",
+      "summary": "The fixture's real failing path ran against the captured artifact. Exit code 3 is recorded verbatim and the bundle still verifies as evidence of that failure.",
+      "command": "funes add-test --bundle $WORK/b01 --artifact-sha256 <artifact> --name host-fail -- $WORK/work/app fail",
+      "observed": [
+        { "label": "collector exit status (mirrors the test)", "value": "3" },
+        { "label": "test exit status recorded", "value": "3" },
+        { "label": "test origin", "value": "OBSERVED" },
+        { "label": "artifact association", "value": "9f3834583c5b7a7724cd772cbb50e0e4e746b10e5636ddd64013f01b1881a9d9" }
+      ],
+      "verifier": {
+        "command": "funes-verify $WORK/b01",
+        "exitStatus": 0,
+        "lines": [
+          "integrity_status=INTEGRITY_VALID",
+          "signature_status=NOT_PRESENT",
+          "signer_trust_status=NOT_APPLICABLE",
+          "artifact_status=ALL_PRESENT",
+          "test_observation_status=OBSERVED",
+          "qnx_toolchain_status=RECORDED_ABSENT_FLAGS"
+        ]
+      },
+      "proves": "An observed failure is kept inside a valid bundle instead of being laundered into success.",
+      "doesNotProve": "That every test passed, or that coverage is complete."
+    },
+    {
+      "id": "C04",
+      "title": "Real command times out",
+      "state": "VERIFIED_HOST_ONLY",
+      "statusLabel": "VERIFIED HOST ONLY",
+      "summary": "A real 30-second command was run under a 1-second timeout. It was killed, not abandoned, and the kill is recorded as a signal rather than as a result.",
+      "command": "funes capture --out $WORK/b04 --timeout-sec 1 -- sleep 30",
+      "observed": [
+        { "label": "wall-clock seconds for the whole capture", "value": "1" },
+        { "label": "recorded elapsed_ms", "value": "1002" },
+        { "label": "signaled", "value": "1" },
+        { "label": "signal", "value": "9" },
+        { "label": "collector exit status", "value": "137" }
+      ],
+      "verifier": {
+        "command": "funes-verify $WORK/b04",
+        "exitStatus": 0,
+        "lines": [
+          "integrity_status=INTEGRITY_VALID",
+          "signature_status=NOT_PRESENT",
+          "signer_trust_status=NOT_APPLICABLE",
+          "artifact_status=ALL_PRESENT",
+          "test_observation_status=NO_TEST_RECORD",
+          "qnx_toolchain_status=RECORDED_ABSENT_FLAGS"
+        ]
+      },
+      "proves": "The process was terminated at the bound and the termination itself is evidence.",
+      "doesNotProve": "Anything about what the command would have produced if allowed to finish."
+    },
+    {
+      "id": "C05",
+      "title": "Real bundle mutation is rejected",
+      "state": "VERIFIED_HOST_ONLY",
+      "statusLabel": "VERIFIED HOST ONLY",
+      "summary": "A disposable copy of the real C01 bundle had one byte appended to a recorded blob. The verifier names the mismatch and exits non-zero.",
+      "command": "printf X >> $WORK/b05/blobs/sha256/<artifact-digest>  &&  funes-verify $WORK/b05",
+      "observed": [
+        { "label": "mutation applied", "value": "1 byte appended to the recorded artifact blob" },
+        { "label": "verifier exit status", "value": "3" },
+        { "label": "bytes changed in the bundle", "value": "1" }
+      ],
+      "verifier": {
+        "command": "funes-verify $WORK/b05",
+        "exitStatus": 3,
+        "lines": [
+          "integrity_status=INTEGRITY_INVALID",
+          "signature_status=NOT_CHECKED",
+          "signer_trust_status=NOT_CHECKED",
+          "artifact_status=DIGEST_MISMATCH",
+          "test_observation_status=NOT_CHECKED",
+          "qnx_toolchain_status=NOT_CHECKED",
+          "error_code=DIGEST_MISMATCH"
+        ]
+      },
+      "proves": "The verifier detects post-capture changes to recorded bytes and fails closed.",
+      "doesNotProve": "That the original producer or host was honest. Integrity is not provenance of intent."
+    },
+    {
+      "id": "C06",
+      "title": "Real signer is wrong or replaced",
+      "state": "VERIFIED_HOST_ONLY",
+      "statusLabel": "VERIFIED HOST ONLY",
+      "summary": "The real bundle was signed with key A. Verified against A it reports a trusted signer; against an unrelated key B the same bundle is refused. Integrity, signature, and trust stay three separate statements.",
+      "command": "funes sign --bundle $WORK/b06 --key $WORK/seedA  &&  funes-verify --trusted-key $WORK/pubB $WORK/b06",
+      "observed": [
+        { "label": "sign exit status", "value": "0" },
+        { "label": "private seed in bundle", "value": "absent from bundle" },
+        { "label": "verifier exit with matching key A", "value": "0" },
+        { "label": "verifier exit with unrelated key B", "value": "9" }
+      ],
+      "verifier": {
+        "command": "funes-verify --trusted-key $WORK/pubB $WORK/b06",
+        "exitStatus": 9,
+        "lines": [
+          "integrity_status=INTEGRITY_VALID",
+          "signature_status=VALID",
+          "signer_trust_status=UNTRUSTED_SIGNER",
+          "artifact_status=ALL_PRESENT",
+          "test_observation_status=OBSERVED",
+          "qnx_toolchain_status=RECORDED_ABSENT_FLAGS",
+          "error_code=SIGNER_UNTRUSTED"
+        ]
+      },
+      "proves": "Key control is demonstrated and trust is only ever asserted against a reviewer-supplied root.",
+      "doesNotProve": "That the signed build actually ran correctly. A trusted signature is not an execution proof."
+    },
+    {
+      "id": "C07",
+      "title": "Real imported report stays imported",
+      "state": "VERIFIED_HOST_ONLY",
+      "statusLabel": "VERIFIED HOST ONLY",
+      "summary": "A real report file was imported against a real artifact. Funes records it as IMPORTED_ONLY: text handed to the tool is never promoted to an execution the tool observed.",
+      "command": "funes import-test --bundle $WORK/b07x --artifact-sha256 <artifact> --report $WORK/report7.txt --name imported-selftest",
+      "observed": [
+        { "label": "import exit status", "value": "0" },
+        { "label": "test origin", "value": "IMPORTED" },
+        { "label": "report digest recorded", "value": "3b9c69f8cf2252a0fb253c4f1fc28bc11fa08a5f19a0a4d98c1b8c54d2737e65" },
+        { "label": "artifact association", "value": "9f3834583c5b7a7724cd772cbb50e0e4e746b10e5636ddd64013f01b1881a9d9" }
+      ],
+      "verifier": {
+        "command": "funes-verify $WORK/b07x",
+        "exitStatus": 0,
+        "lines": [
+          "integrity_status=INTEGRITY_VALID",
+          "signature_status=NOT_PRESENT",
+          "signer_trust_status=NOT_APPLICABLE",
+          "artifact_status=ALL_PRESENT",
+          "test_observation_status=IMPORTED_ONLY",
+          "qnx_toolchain_status=RECORDED_ABSENT_FLAGS"
+        ]
+      },
+      "proves": "The imported report is bound to one artifact digest and labelled as imported, not observed.",
+      "doesNotProve": "That the reported tests ever ran. Only the import itself was observed."
+    },
+    {
+      "id": "C08",
+      "title": "Real QNX build",
+      "state": "BLOCKED",
+      "statusLabel": "BLOCKED",
+      "summary": "The real-SDP smoke runner exists and refuses to invent evidence. This host reports no QNX toolchain, so the case stays blocked rather than being filled with contract-test output.",
+      "command": "make qnx-smoke QNX_TARGET_FLAGS='-V<validated-target>'",
+      "observed": [
+        { "label": "funes doctor qnx_toolchain_status", "value": "NOT_FOUND" },
+        { "label": "real QNX SDK runs on this host", "value": "0" },
+        { "label": "fake-qcc contract harness", "value": "CONTRACT_TEST_ONLY (never QNX evidence)" }
+      ],
+      "verifier": null,
+      "proves": "Nothing yet. This case is honestly waiting for a licensed SDP environment.",
+      "doesNotProve": "Any QNX result whatsoever. Argument-formation contract tests are not QNX evidence."
+    },
+    {
+      "id": "C09",
+      "title": "Real QNX or QEMU execution",
+      "state": "NOT_RUN",
+      "statusLabel": "NOT RUN",
+      "summary": "Target execution depends on C08 producing a real QNX artifact first. No QNX runtime run has been performed.",
+      "command": "(blocked behind C08)",
+      "observed": [
+        { "label": "real QNX runtime runs", "value": "0" },
+        { "label": "depends on", "value": "C08" },
+        { "label": "test runtime tokens available today", "value": "host" }
+      ],
+      "verifier": null,
+      "proves": "Nothing yet. There is no target-execution path in the evidence model today.",
+      "doesNotProve": "Any claim about behaviour on QNX hardware or QEMU."
+    }
+  ]
+}

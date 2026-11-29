@@ -13,7 +13,7 @@
         <div>
           <p class="eyebrow">FUNES / REAL-FIRST EVIDENCE</p>
           <h1>What actually happened?</h1>
-          <p class="lede">Choose a case. See the command, the evidence, and the boundary of the claim.</p>
+          <p class="lede">Choose a case. See the real command, what was observed, what the verifier said, and the boundary of the claim.</p>
         </div>
         <p class="repo-note">OSS · host evidence · QNX explicit</p>
       </header>
@@ -22,6 +22,8 @@
         <label id="picker-title" for="case-select">Evidence case</label>
         <select id="case-select"></select>
       </section>
+
+      <p id="load-error" class="load-error" role="alert" hidden></p>
 
       <section class="case-panel" aria-labelledby="case-title" aria-live="polite">
         <div class="case-heading">
@@ -34,15 +36,21 @@
         <p id="case-summary" class="summary"></p>
 
         <div class="command-block">
-          <span class="command-label">Observed command</span>
+          <span id="command-label" class="command-label"></span>
           <code id="case-command"></code>
         </div>
 
+        <div class="observed-block">
+          <h3>Observed on this run</h3>
+          <dl id="case-observed"></dl>
+        </div>
+
+        <div class="verifier-block">
+          <h3>Independent verifier</h3>
+          <div id="case-verifier"></div>
+        </div>
+
         <div class="evidence-grid">
-          <article>
-            <h3>Evidence carried</h3>
-            <ul id="case-evidence"></ul>
-          </article>
           <article>
             <h3>What it proves</h3>
             <p id="case-proves"></p>
@@ -55,7 +63,10 @@
       </section>
 
       <footer>
-        <span>Snapshot only. Integrity is not software safety.</span>
+        <div class="footer-notes">
+          <p id="limitations-note" class="limitations"></p>
+          <p id="provenance-note" class="provenance"></p>
+        </div>
         <a href="../../../docs/TEST-CASES.md">Read the full case plan</a>
       </footer>
     </main>

@@ -4,7 +4,7 @@ CPPFLAGS ?=
 
 BIN = bin/funes bin/funes-verify
 
-.PHONY: all clean test qnx-contract qnx-smoke
+.PHONY: all clean test qnx-contract qnx-smoke cases
 
 all: $(BIN)
 
@@ -31,6 +31,13 @@ qnx-contract: all
 # and requires explicit target flags when it is present.
 qnx-smoke: all
 	sh scripts/qnx_smoke.sh
+
+# Regenerate the UI's evidence cases from real executions. Every value in
+# showcase/minimal/src/cases.json comes from a run performed by this target;
+# the QNX cases are emitted from what `funes doctor` reports, never promoted
+# from the contract harness.
+cases: all
+	sh scripts/gen_cases.sh
 
 clean:
 	rm -rf bin

@@ -1,50 +1,5 @@
 "use strict";
-const cases = [
-    {
-        id: "C01",
-        title: "Real host build succeeds",
-        state: "VERIFIED_HOST_ONLY",
-        statusLabel: "VERIFIED HOST ONLY",
-        summary: "A real compiler produced an artifact that FUNES captured and the independent verifier accepted.",
-        command: "make test",
-        evidence: ["source state", "argv and exit status", "artifact SHA-256", "offline verifier"],
-        proves: "The recorded host build and bundle are internally consistent.",
-        doesNotProve: "A QNX target build or software safety.",
-    },
-    {
-        id: "C03",
-        title: "Real test failure is preserved",
-        state: "VERIFIED_HOST_ONLY",
-        statusLabel: "VERIFIED HOST ONLY",
-        summary: "The fixture's real failing path returns exit code 3 and remains visible as evidence instead of being laundered into success.",
-        command: "qnx8-hello fail",
-        evidence: ["test argv", "artifact association", "exit code 3", "captured stdout/stderr"],
-        proves: "FUNES records an observed failure without destroying the valid bundle.",
-        doesNotProve: "That every test passed or that coverage is complete.",
-    },
-    {
-        id: "C05",
-        title: "Real bundle mutation is rejected",
-        state: "VERIFIED_HOST_ONLY",
-        statusLabel: "VERIFIED HOST ONLY",
-        summary: "A disposable copy of a real bundle is changed by one byte and the verifier names the resulting mismatch.",
-        command: "funes-verify mutated-bundle",
-        evidence: ["original bundle", "disposable mutation", "DIGEST_MISMATCH", "non-zero verifier exit"],
-        proves: "The verifier detects post-capture changes to recorded bytes.",
-        doesNotProve: "That the original producer or host was honest.",
-    },
-    {
-        id: "C08",
-        title: "Real QNX build",
-        state: "BLOCKED",
-        statusLabel: "BLOCKED",
-        summary: "The real-SDP smoke runner is ready, but this host still lacks a running qcc environment.",
-        command: "make qnx-smoke QNX_TARGET_FLAGS='-V<validated-target>'",
-        evidence: ["licensed SDP required", "QNX_HOST required", "QNX_TARGET required", "explicit target flags required"],
-        proves: "Nothing yet: this case is honestly waiting for the SDK environment.",
-        doesNotProve: "Any QNX result; the fake-qcc contract harness is not QNX evidence.",
-    },
-];
+const SUPPORTED_SCHEMA = "funes-evidence-cases/1";
 function requireElement(selector) {
     const element = document.querySelector(selector);
     if (!element) {
@@ -57,30 +12,103 @@ const caseTitle = requireElement("#case-title");
 const caseSummary = requireElement("#case-summary");
 const caseStatus = requireElement("#case-status");
 const caseCommand = requireElement("#case-command");
-const caseEvidence = requireElement("#case-evidence");
+const commandLabel = requireElement("#command-label");
+const caseObserved = requireElement("#case-observed");
+const caseVerifier = requireElement("#case-verifier");
 const caseProves = requireElement("#case-proves");
 const caseDoesNotProve = requireElement("#case-does-not-prove");
-for (const evidenceCase of cases) {
-    const option = document.createElement("option");
-    option.value = evidenceCase.id;
-    option.textContent = `${evidenceCase.id} · ${evidenceCase.title}`;
-    caseSelect.append(option);
+const provenanceNote = requireElement("#provenance-note");
+const limitationsNote = requireElement("#limitations-note");
+const loadError = requireElement("#load-error");
+function renderObserved(facts) {
+    caseObserved.replaceChildren(...facts.flatMap((fact) => {
+        const term = document.createElement("dt");
+        term.textContent = fact.label;
+        const value = document.createElement("dd");
+        value.textContent = fact.value;
+        return [term, value];
+    }));
 }
-caseSelect.value = cases[0].id;
-function renderCase(id) {
-    const evidenceCase = cases.find((candidate) => candidate.id === id) ?? cases[0];
-    caseTitle.textContent = evidenceCase.title;
+function renderVerifier(run) {
+    if (run === null) {
+        const note = document.createElement("p");
+        note.className = "verifier-absent";
+        note.textContent =
+            "No verifier run: no bundle exists for this case yet. Nothing is shown in place of one.";
+        caseVerifier.replaceChildren(note);
+        return;
+    }
+    const command = document.createElement("code");
+    command.textContent = run.command;
+    const exit = document.createElement("p");
+    exit.className = "verifier-exit";
+    exit.textContent = `exit status ${run.exitStatus}`;
+    exit.dataset.ok = run.exitStatus === 0 ? "true" : "false";
+    const output = document.createElement("pre");
+    output.textContent = run.lines.join("\n");
+    caseVerifier.replaceChildren(command, exit, output);
+}
+function renderCase(data, id) {
+    const evidenceCase = data.cases.find((candidate) => candidate.id === id) ?? data.cases[0];
+    caseTitle.textContent = `${evidenceCase.id} · ${evidenceCase.title}`;
     caseSummary.textContent = evidenceCase.summary;
     caseStatus.textContent = evidenceCase.statusLabel;
     caseStatus.dataset.state = evidenceCase.state;
+    commandLabel.textContent =
+        evidenceCase.verifier === null ? "Command, not executed" : "Observed command";
     caseCommand.textContent = evidenceCase.command;
     caseProves.textContent = evidenceCase.proves;
     caseDoesNotProve.textContent = evidenceCase.doesNotProve;
-    caseEvidence.replaceChildren(...evidenceCase.evidence.map((item) => {
-        const listItem = document.createElement("li");
-        listItem.textContent = item;
-        return listItem;
-    }));
+    renderObserved(evidenceCase.observed);
+    renderVerifier(evidenceCase.verifier);
 }
-caseSelect.addEventListener("change", () => renderCase(caseSelect.value));
-renderCase(cases[0].id);
+function renderProvenance(data) {
+    const p = data.provenance;
+    provenanceNote.textContent = [
+        `generated ${data.generatedAtUtc} by ${data.generatedBy}`,
+        `commit ${p.sourceCommit.slice(0, 12)}${p.sourceDirty ? " (dirty tree)" : ""}`,
+        p.hostKernel,
+        p.compiler,
+        `QNX toolchain: ${p.qnxToolchainStatus}`,
+    ].join(" · ");
+    limitationsNote.textContent = data.verifierLimitations;
+}
+function failClosed(reason) {
+    loadError.hidden = false;
+    loadError.textContent = `Evidence not loaded: ${reason}. This page shows no cases rather than placeholder ones. Run "npm run build" and serve dist/.`;
+    caseSelect.disabled = true;
+    requireElement(".case-panel").hidden = true;
+}
+async function main() {
+    let data;
+    try {
+        const response = await fetch("cases.json", { cache: "no-store" });
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        data = (await response.json());
+    }
+    catch (error) {
+        failClosed(error instanceof Error ? error.message : "cases.json unreadable");
+        return;
+    }
+    if (data.schema !== SUPPORTED_SCHEMA) {
+        failClosed(`unsupported schema ${String(data.schema)}`);
+        return;
+    }
+    if (!Array.isArray(data.cases) || data.cases.length === 0) {
+        failClosed("cases.json contains no cases");
+        return;
+    }
+    for (const evidenceCase of data.cases) {
+        const option = document.createElement("option");
+        option.value = evidenceCase.id;
+        option.textContent = `${evidenceCase.id} · ${evidenceCase.title}`;
+        caseSelect.append(option);
+    }
+    renderProvenance(data);
+    caseSelect.value = data.cases[0].id;
+    caseSelect.addEventListener("change", () => renderCase(data, caseSelect.value));
+    renderCase(data, data.cases[0].id);
+}
+void main();

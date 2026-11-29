@@ -88,6 +88,26 @@ but it is not evidence that the QNX SDP works.
 If the QNX environment remains unavailable, stop at C06 and present the QNX
 cases as explicitly `BLOCKED` rather than filling the gap with synthetic data.
 
+## Generated case data
+
+`make cases` (`scripts/gen_cases.sh`) executes C01 through C07 for real and
+writes `showcase/minimal/src/cases.json`, which the minimal UI reads. For each
+case it records the exact command, the values read back out of the resulting
+manifest (exit status, signal, digests, origin labels), and the independent
+verifier's real exit status and status lines. The file carries the provenance
+of the generating run: host kernel, compiler, source commit and dirty state,
+the SHA-256 of both binaries, and `funes doctor`'s QNX toolchain status.
+
+C08 and C09 are emitted with `"verifier": null`, because no bundle exists to
+verify. The UI states that no verifier was run rather than rendering output
+for a run that never happened. C08's state follows what `funes doctor`
+actually reports: `BLOCKED` while the toolchain is `NOT_FOUND`, and `NOT_RUN`
+once a toolchain appears but no real SDP build has been captured yet. It is
+never promoted to a QNX claim by the generator.
+
+Observed state as of the last generation: C01-C07 `VERIFIED_HOST_ONLY`,
+C08 `BLOCKED`, C09 `NOT_RUN`.
+
 ## Definition of done
 
 The host demonstration phase is complete when every `Must have` case through

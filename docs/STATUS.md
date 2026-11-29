@@ -16,12 +16,20 @@ copied from a plan. Language: English.
 make clean && make        # builds bin/funes and bin/funes-verify with -Werror
 make test                 # sh tests/run_tests.sh
 make qnx-contract         # contract-only fake-qcc harness; never real QNX evidence
+make cases                # regenerates showcase/minimal/src/cases.json from real runs
 ./bin/funes doctor
 ./bin/funes doctor --json
 ```
 
 Observed test outcome: **142 PASS, 0 FAIL** (`RESULT: pass=142 fail=0`, suite
 exit 0). The SHA-256 path is checked against the published `abc` vector.
+
+`make cases` ran and wrote `showcase/minimal/src/cases.json`: C01-C07 executed
+for real and verified (`VERIFIED_HOST_ONLY`), C08 `BLOCKED` and C09 `NOT_RUN`,
+both emitted with no verifier block because no bundle exists for them. The
+page rendering that file was checked in a browser, including its fail-closed
+path: with `cases.json` absent it shows an error and no cases rather than
+placeholder content.
 
 ## Validation matrix
 
@@ -62,6 +70,7 @@ exit 0). The SHA-256 path is checked against the published `abc` vector.
 | Static-analysis lint gate | Every real finding fixed, every false positive justified inline | `cppcheck --enable=warning,style --check-level=exhaustive`, CI `lint` job; `die()` marked `__attribute__((noreturn))` (the real fix behind 4 false-positive `doubleFree` reports), several genuine const-correctness fixes, 2 true false positives suppressed with a one-line reason each (grep `cppcheck-suppress`) | DONE (`VERIFIED_HOST_ONLY`; passed for real in GitHub Actions, run `41836288042`) |
 | Secret scanning | No committed secret, including in history | `gitleaks detect --source . -v` (MIT-licensed CLI, not the commercially-licensed `gitleaks-action` wrapper) run locally against all 12 commits: `no leaks found`; CI `secret-scan` job runs the same on every push | DONE (`VERIFIED_HOST_ONLY`; passed for real in GitHub Actions, run `41836288042`) |
 | Packaged release + limitation matrix | Verifiable artifact, checksummed; plain-language limitation statement | `scripts/release.sh` produces `dist/funes-<sha>.tar.gz` + `.SHA256SUMS`; `sha256sum -c` verified `OK` locally; `docs/LIMITATIONS.md` for the reader-facing boundary statement (`docs/STATUS.md`, this file, stays the detailed log) | DONE (`VERIFIED_HOST_ONLY`; creating an actual git tag or GitHub Release is left to the author, by design) |
+| Evidence cases shown in the UI | Rendered from real runs, not hand-written case text | `make cases` (`scripts/gen_cases.sh`) executes C01-C07, reads the manifests back, runs `funes-verify` and records its real exit status and status lines into `showcase/minimal/src/cases.json`; C08/C09 carry no verifier block and the page says so; with the file absent the page shows an error and no cases | DONE (`VERIFIED_HOST_ONLY`; C08 `BLOCKED`, C09 `NOT_RUN` as reported by `funes doctor`) |
 
 ## Test accounting
 
