@@ -12,7 +12,7 @@ SDK became available.
 
 | Field | Observed value |
 |---|---|
-| Repository checkout | `main` at `02f79f98423f0d17a38dfd1712c5c42c2e76c491` |
+| Repository checkout | clean review clone at `main`, commit `f922d55b666cb279ce0240e0ad3215b0e4a13d6e` |
 | QNX VM | VirtualBox VM named `vm`, guest hostname `siftworkstation` |
 | Guest OS | Ubuntu 24.04.4 LTS, x86_64 |
 | SSH path | `127.0.0.1:2222` forwarded to guest port `22` |
@@ -21,16 +21,17 @@ SDK became available.
 | QNX host tools | `/home/sansforensics/qnx800/host/linux/x86_64` |
 | QNX target tree | `/home/sansforensics/qnx800/target/qnx` |
 | `qcc` | `/home/sansforensics/qnx800/host/linux/x86_64/usr/bin/qcc` |
-| Host evidence root | `/home/sansforensics/funes-evidence/qnx-x86_64-20261130` |
+| Host evidence roots | `/home/sansforensics/funes-evidence/qnx-redteam-f922d55`; `/home/sansforensics/funes-evidence/qnx-redteam-f922d55-aarch64` |
 
 The source for the installation and VM observations is the maintainer's local
 operator transcript `qnx-sift.md` on the Desktop. The transcript is not part of
 the repository and must not be copied into it: it contains account and
 licensing material that should remain private.
 
-The repository remained clean on the host throughout this work. The checkout
-used inside SIFT was a Git bundle clone of the exact commit above; no changes
-were pushed from the VM.
+The repository remained clean on the host throughout this work. The original
+checkout inside SIFT had an unrelated local change in
+`showcase/minimal/src/cases.json`, so this validation used a separate clean
+Git bundle clone named `funes-qnx-review`; no changes were pushed from the VM.
 
 ## Installation path and recovered failure
 
@@ -91,16 +92,28 @@ artifact_status=ALL_PRESENT
 test_observation_status=NO_TEST_RECORD
 ```
 
-The x86-64 run was repeated with a persistent output directory rather than the
-runner's temporary directory. Its bundle reported:
+Both runs used persistent output directories rather than the runner's temporary
+directory. The bundles reported:
 
 ```text
-manifest sha256=0c68d069b43fd55cc94b7386ec3960b82be9e4ca617abcc9d1aabc548443308c
+target=x86_64
+manifest sha256=da973964251004ab83867df2c6c640dfe756d974ddd8c1f09f8145a3ad4c011f
+build.elapsed_ms=227
+artifact.0.size=9208
+artifact.0.sha256=189a539cb480a593a63d4aa391b78a55d49e7741c4e34c64a2de925bfbeabc7b
+
+target=aarch64le
+manifest sha256=a1e7cdc6cb973d8b2fa5eab74a4b1daf32e19dfb1958dfaa663a708e377c3e88
+build.elapsed_ms=129
+artifact.0.size=9456
+artifact.0.sha256=f2befc67d1e39bbc40fe2fc9122f38eec075f4242d1752ca7694f3b038cba227
+
+common:
 build.exit_status=0
 qnx.host_present=1
 qnx.target_present=0
-artifact.0.role=target-executable
-artifact.0.sha256=189a539cb480a593a63d4aa391b78a55d49e7741c4e34c64a2de925bfbeabc7b
+source.git_head=f922d55b666cb279ce0240e0ad3215b0e4a13d6e
+source.git_dirty=0
 ```
 
 The artifact was identified as a real x86-64 QNX ELF binary. The independent
@@ -163,12 +176,10 @@ cannot satisfy that condition.
 
 ## Next integration steps
 
-1. Add an explicit output/retention option to `scripts/qnx_smoke.sh`, keeping
-   the default temporary behavior for disposable smoke tests.
-2. Make `scripts/gen_cases.sh` consume a retained, verified C08 bundle and
+1. Make `scripts/gen_cases.sh` consume a retained, verified C08 bundle and
    preserve its target, compiler, flags, artifact digest, and verifier output.
-3. Regenerate `cases.json` inside SIFT, copy only the generated case data back
+2. Regenerate `cases.json` inside SIFT, copy only the generated case data back
    to the host checkout, and review the provenance before committing it.
-4. Repeat for AArch64 if both target records are useful in the UI.
-5. Treat C09 as a separate experiment requiring a genuinely supported QNX
+3. Repeat for AArch64 if both target records are useful in the UI.
+4. Treat C09 as a separate experiment requiring a genuinely supported QNX
    target or QEMU image; do not infer it from the successful cross-build.
