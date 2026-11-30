@@ -64,3 +64,12 @@ stronger compliance is claimed for them.
 | `frontend-component-boundaries`, `frontend-accessibility-by-construction`, and `resilient-ui-states` | The static UI isolates the mutation interaction and uses native buttons, focus-visible styles, and a skip link. |
 | `frontend-performance-budgets` | The showcase has no framework, web-font, or third-party-script cost; its only above-the-fold image is WebP. |
 | `cognitive-load-in-pitch-visuals` and `pitch-evidence-sequencing` | The page presents one journey: claim → observed evidence → mutation → precise failure → stated boundary. Generated media is labeled concept material, not evidence. |
+
+## SIFT integration documentation pass
+
+| Skill | Observable application |
+|---|---|
+| `claim-provenance-discipline` | `docs/QNX-SIFT-INTEGRATION.md` preserves the VM, commit, commands, bundle digest, artifact digest, epistemic boundary, and falsifier instead of promoting a cross-build into a runtime claim. |
+| `decision-record-discipline` | The SIFT document records the failed package-cache installation path, the recovery decision, accepted limitations, and explicit revisit triggers for C08/C09. |
+| `surgical-patcher` | Existing README, setup, roadmap, status, test-case, and skill records were changed through anchored patches with backups and `git diff --check`. |
+| `honest-degradation` | Host `BLOCKED`, VM build-captured, C08 handoff-pending, and C09 `NOT_RUN` remain distinct states; no QNX execution is inferred from a successful cross-build. |

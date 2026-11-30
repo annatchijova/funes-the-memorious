@@ -1,9 +1,15 @@
 # QNX Setup
 
-Status: `BLOCKED` on the founding host (no SDP installed). Language: English.
+Status: `BLOCKED` in the founding host shell; `PARTIAL` through the SIFT VM.
+Language: English.
 Nothing in this document claims a QNX run happened. It is the procedure to
 execute when a licensed QNX SDP 8.0 is available, after which the observed
 output replaces the expected output here and in `docs/STATUS.md`.
+
+The first real SDP observation is recorded in
+[`QNX-SIFT-INTEGRATION.md`](QNX-SIFT-INTEGRATION.md): SIFT produced verified
+cross-builds for x86-64 and AArch64 through FUNES. The target-runtime boundary
+remains open, and the smoke runner/UI still need a durable C08 handoff.
 
 ## Facts and references
 

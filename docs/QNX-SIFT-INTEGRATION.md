@@ -1,0 +1,174 @@
+# QNX SDP integration through SIFT
+
+Status: `PARTIAL — real QNX builds captured; durable C08/UI integration pending`.
+Language: English.
+
+This document records the observed QNX work performed on 2026-11-30. It is
+deliberately separate from the generic setup procedure in
+[`QNX-SETUP.md`](QNX-SETUP.md), because that procedure was written before the
+SDK became available.
+
+## Scope and provenance
+
+| Field | Observed value |
+|---|---|
+| Repository checkout | `main` at `02f79f98423f0d17a38dfd1712c5c42c2e76c491` |
+| QNX VM | VirtualBox VM named `vm`, guest hostname `siftworkstation` |
+| Guest OS | Ubuntu 24.04.4 LTS, x86_64 |
+| SSH path | `127.0.0.1:2222` forwarded to guest port `22` |
+| Guest user | `sansforensics` |
+| SDP environment | `/home/sansforensics/qnx800/qnxsdp-env.sh` |
+| QNX host tools | `/home/sansforensics/qnx800/host/linux/x86_64` |
+| QNX target tree | `/home/sansforensics/qnx800/target/qnx` |
+| `qcc` | `/home/sansforensics/qnx800/host/linux/x86_64/usr/bin/qcc` |
+| Host evidence root | `/home/sansforensics/funes-evidence/qnx-x86_64-20261130` |
+
+The source for the installation and VM observations is the maintainer's local
+operator transcript `qnx-sift.md` on the Desktop. The transcript is not part of
+the repository and must not be copied into it: it contains account and
+licensing material that should remain private.
+
+The repository remained clean on the host throughout this work. The checkout
+used inside SIFT was a Git bundle clone of the exact commit above; no changes
+were pushed from the VM.
+
+## Installation path and recovered failure
+
+The first QNX Software Center baseline installation did not complete. The
+installer failed during `CheckTrust` because a downloaded `.qpkg` was empty or
+not a valid ZIP archive. The transcript recorded multiple zero-byte package
+files. The recovery sequence was:
+
+1. identify invalid zero-byte package files;
+2. move them out of the active cache rather than deleting them;
+3. activate the owner's QNX 8.0 education/development license in the VM;
+4. move the damaged cache aside and rerun the baseline installation;
+5. source `qnxsdp-env.sh` and verify `qcc` plus its supported target list.
+
+The successful installation produced a roughly 3.6 GiB `qnx800` tree. No QNX
+SDK material, credentials, license keys, or VM caches were copied into this
+repository.
+
+## Toolchain observation
+
+After sourcing the environment, the VM reported:
+
+```text
+QNX_HOST=/home/sansforensics/qnx800/host/linux/x86_64
+QNX_TARGET=/home/sansforensics/qnx800/target/qnx
+/home/sansforensics/qnx800/host/linux/x86_64/usr/bin/qcc
+```
+
+`qcc -V` listed these relevant targets:
+
+```text
+12.2.0,gcc_ntox86_64       (default)
+12.2.0,gcc_ntoaarch64le
+```
+
+The VM independently compiled a small C program for both target selections.
+`file` identified the outputs as QNX ELF binaries: x86-64 and ARM aarch64,
+both with the QNX loader `/usr/lib/ldqnx-64.so.2`. This proves that the
+installed SDK can produce target binaries; it does not prove target execution.
+
+## FUNES build evidence
+
+FUNES itself was cloned into `~/funes-the-memorious` in SIFT and compiled with
+the VM's ordinary Linux compiler. The checkout was clean and matched the host
+commit. The real smoke runner was then executed twice:
+
+| Target | Command | Result |
+|---|---|---|
+| x86-64 | `make qnx-smoke QNX_TARGET_FLAGS=-Vgcc_ntox86_64` | `BUILD_CAPTURED_AND_VERIFIED` |
+| AArch64 | `make qnx-smoke QNX_TARGET_FLAGS=-Vgcc_ntoaarch64le` | `BUILD_CAPTURED_AND_VERIFIED` |
+
+Both runs reported:
+
+```text
+capture exit_status=0 signaled=0
+integrity_status=INTEGRITY_VALID
+artifact_status=ALL_PRESENT
+test_observation_status=NO_TEST_RECORD
+```
+
+The x86-64 run was repeated with a persistent output directory rather than the
+runner's temporary directory. Its bundle reported:
+
+```text
+manifest sha256=0c68d069b43fd55cc94b7386ec3960b82be9e4ca617abcc9d1aabc548443308c
+build.exit_status=0
+qnx.host_present=1
+qnx.target_present=0
+artifact.0.role=target-executable
+artifact.0.sha256=189a539cb480a593a63d4aa391b78a55d49e7741c4e34c64a2de925bfbeabc7b
+```
+
+The artifact was identified as a real x86-64 QNX ELF binary. The independent
+verifier accepted the bundle. The bundle is evidence of a real QNX cross-build
+captured by FUNES, not evidence that the binary ran on QNX.
+
+## Status semantics and remaining boundary
+
+The smoke runner intentionally checks `qnx.target_present=0`. In the current
+collector/verifier vocabulary, that field is not a claim that `qcc` failed;
+it prevents a build capture from being mistaken for target execution. Because
+the verifier computes its summary from both presence flags, it reports
+`qnx_toolchain_status=RECORDED_ABSENT_FLAGS` for this bundle even though the
+manifest contains `qnx.host_present=1` and the build used real `qcc`. This is
+an existing semantic sharp edge to clarify in a future patch.
+
+The current case generator was also run inside SIFT. It recorded:
+
+```text
+qnxToolchainStatus=FOUND_ON_PATH_UNVERIFIED
+C08=NOT_RUN
+C09=NOT_RUN
+```
+
+That result is honest about what the generator consumes, but it exposes the
+next integration task: `make cases` reads `funes doctor` and does not consume
+the persistent C08 bundle. The smoke runner normally deletes its temporary
+bundle after success, so C08 is not yet propagated into the UI automatically.
+
+Current claims:
+
+- `C08`: real QNX cross-build captured and independently verified in SIFT;
+  durable generator/UI promotion is pending.
+- `C09`: `NOT_RUN`; no QNX target or QEMU execution has occurred.
+- Software safety, coverage, authenticity, and target runtime behavior remain
+  unclaimed.
+
+## Decision and reopening conditions
+
+The chosen integration boundary is an isolated supported Ubuntu VM reached by
+SSH, rather than forcing the SDP onto the Linux Mint host. This keeps the
+proprietary SDK and its license material outside the repository while allowing
+FUNES to observe the real toolchain. The rejected shortcut is treating the
+host's `qcc` absence or the contract fake as equivalent to a VM build; neither
+would produce QNX evidence.
+
+The following evidence would reopen or downgrade the current C08 claim:
+
+- the retained bundle fails independent verification;
+- the recorded command does not contain the validated target flag;
+- the artifact is not identified as a QNX ELF binary;
+- the bundle's source, command, artifact, or toolchain provenance cannot be
+  reproduced from the SIFT checkout.
+
+C08 may be promoted in the UI only after its retained bundle is consumed by
+the generator with those checks visible. C09 may be promoted only after a
+separate target or QEMU run records the runtime command, target identity,
+artifact association, output, and exit status. A successful cross-build alone
+cannot satisfy that condition.
+
+## Next integration steps
+
+1. Add an explicit output/retention option to `scripts/qnx_smoke.sh`, keeping
+   the default temporary behavior for disposable smoke tests.
+2. Make `scripts/gen_cases.sh` consume a retained, verified C08 bundle and
+   preserve its target, compiler, flags, artifact digest, and verifier output.
+3. Regenerate `cases.json` inside SIFT, copy only the generated case data back
+   to the host checkout, and review the provenance before committing it.
+4. Repeat for AArch64 if both target records are useful in the UI.
+5. Treat C09 as a separate experiment requiring a genuinely supported QNX
+   target or QEMU image; do not infer it from the successful cross-build.

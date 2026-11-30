@@ -108,6 +108,22 @@ never promoted to a QNX claim by the generator.
 Observed state as of the last generation: C01-C07 `VERIFIED_HOST_ONLY`,
 C08 `BLOCKED`, C09 `NOT_RUN`.
 
+## SIFT observation — 2026-11-30
+
+The licensed SDP was then exercised inside the SIFT Ubuntu VM through FUNES.
+`make qnx-smoke QNX_TARGET_FLAGS=-Vgcc_ntox86_64` and
+`make qnx-smoke QNX_TARGET_FLAGS=-Vgcc_ntoaarch64le` both returned
+`BUILD_CAPTURED_AND_VERIFIED`; the independent verifier reported
+`INTEGRITY_VALID` and the resulting artifacts were identified as QNX ELF
+binaries. The x86-64 bundle was retained outside the repository for review.
+
+This advances C08 from “SDK unavailable” to “real cross-build captured and
+verified”, but it does not yet change the committed `cases.json`: the current
+generator only reads `funes doctor` and does not consume a retained C08 bundle.
+The next implementation step is to make the smoke runner's output durable and
+feed its verified fields into the UI. C09 remains `NOT_RUN` because no QNX
+target or QEMU execution occurred.
+
 ## Definition of done
 
 The host demonstration phase is complete when every `Must have` case through

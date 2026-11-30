@@ -1,4 +1,4 @@
-English · [Español](README_ES.md) · [Showcase](showcase/index.html) · [Minimal evidence UI](showcase/minimal/dist/index.html) · [Technical README](docs/architecture/ARCHITECTURE.md)
+English · [Español](README_ES.md) · [Showcase](showcase/index.html) · [Minimal evidence UI](showcase/minimal/dist/index.html) · [QNX/SIFT integration](docs/QNX-SIFT-INTEGRATION.md) · [Technical README](docs/architecture/ARCHITECTURE.md)
 
 # FUNES THE MEMORIOUS
 
@@ -227,7 +227,12 @@ Planned integration (Levels 2 and 4):
 - A small original C fixture under `examples/qnx8-hello/` (`main.c`, `Makefile`, `README.md`) as the artifact under investigation, with a deliberately failing variation so failure evidence can be demonstrated.
 - Optional QEMU runtime capture when a QNX image and QEMU are genuinely available.
 
-The host in which this repository was founded has no QNX SDP installed (`qcc` absent, `QNX_HOST`/`QNX_TARGET` unset). Level 2 is therefore `BLOCKED`, not simulated. Official references:
+The founding Linux Mint host shell still has no QNX SDP loaded (`qcc` absent,
+`QNX_HOST`/`QNX_TARGET` unset), so host-side QNX commands remain `BLOCKED`.
+On 2026-11-30, the licensed SDP was observed working inside the isolated SIFT
+Ubuntu VM: real FUNES captures produced verified x86-64 and AArch64 QNX builds.
+The durable evidence path and remaining C08/C09 boundary are recorded in
+[docs/QNX-SIFT-INTEGRATION.md](docs/QNX-SIFT-INTEGRATION.md). Official references:
 
 - [QNX Everywhere — get started](https://qnx.software/en/developers/get-started/qnx-everywhere)
 - [QNX SDP 8.0 documentation](https://www.qnx.com/developers/docs/8.0/index.html)

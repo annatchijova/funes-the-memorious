@@ -10,6 +10,25 @@ copied from a plan. Language: English.
 - QNX: `funes doctor` reports `qnx_toolchain_status=NOT_FOUND`
   (`qcc` absent, `QNX_HOST`/`QNX_TARGET` unset). QNX status: `BLOCKED`.
 
+## SIFT VM observation — 2026-11-30
+
+The host-side `BLOCKED` observation above remains true for the Linux Mint
+shell. A separate Ubuntu 24.04 VirtualBox VM named `siftworkstation` was
+reached through `127.0.0.1:2222` over SSH. After sourcing
+`/home/sansforensics/qnx800/qnxsdp-env.sh`, the VM exposed a real QNX SDP 8.0
+`qcc` with `gcc_ntox86_64` and `gcc_ntoaarch64le` targets.
+
+FUNES was cloned at commit `02f79f9` inside the VM. Real `make qnx-smoke` runs
+for both targets returned `BUILD_CAPTURED_AND_VERIFIED` and
+`INTEGRITY_VALID`. A persistent x86-64 bundle was retained at
+`/home/sansforensics/funes-evidence/qnx-x86_64-20261130` in the VM; its
+manifest digest is `0c68d069b43fd55cc94b7386ec3960b82be9e4ca617abcc9d1aabc548443308c`.
+The artifact is a QNX ELF binary and the capture exit status is `0`.
+
+This is real QNX cross-build evidence, not target-runtime evidence. No QNX
+target or QEMU execution was performed. The transcript source and its privacy
+boundary are recorded in [`QNX-SIFT-INTEGRATION.md`](QNX-SIFT-INTEGRATION.md).
+
 ## Commands actually run
 
 ```bash
@@ -31,6 +50,11 @@ page rendering that file was checked in a browser, including its fail-closed
 path: with `cases.json` absent it shows an error and no cases rather than
 placeholder content.
 
+Inside SIFT, `make cases` recorded `qnxToolchainStatus=FOUND_ON_PATH_UNVERIFIED`
+but left C08 and C09 as `NOT_RUN`, because the generator currently does not
+consume the retained C08 bundle. The host checkout's generated data therefore
+must not be read as a live reflection of the VM until that handoff is built.
+
 ## Validation matrix
 
 | Capability | Expected observation | Evidence | State |
@@ -51,10 +75,11 @@ placeholder content.
 | Secret leakage | Absent from manifest | Sentinel env value not present in manifest (suite) | DONE (`VERIFIED_HOST_ONLY`) |
 | Truncation | Flagged, not hidden | 2 MB output -> `stdout_truncated=1`, bundle verifies | DONE (`VERIFIED_HOST_ONLY`) |
 | Determinism | Stable digests | Fixed-epoch captures give identical source/stdout digests (suite) | DONE (`VERIFIED_HOST_ONLY`) |
-| QNX `qcc` detected | Actual tool/environment | Doctor reports `NOT_FOUND` on this host | BLOCKED |
+| QNX `qcc` detected on founding host | Actual tool/environment | Doctor reports `NOT_FOUND` in the host shell | BLOCKED |
+| QNX `qcc` detected in SIFT | Real SDP environment and supported-target listing | `qnxsdp-env.sh`, `qcc -V`, x86-64/AArch64 targets | DONE (real SDP observed; no runtime claim) |
 | QNX command contract | Argument formation and target-claim boundary | `make qnx-contract` uses a temporary fixture copy and explicit fake `qcc` | DONE (`CONTRACT_TEST_ONLY`) |
-| QNX 8 target compiled | Actual compiler and binary | Not attempted without SDP | BLOCKED (`NOT_RUN`) |
-| QNX QEMU runtime | Actual execution evidence | Not attempted | NOT_RUN |
+| QNX 8 target compiled | Actual compiler and binary | FUNES captures for x86-64 and AArch64; persistent x86-64 bundle retained in SIFT | PARTIAL (real build captured; durable C08 handoff pending) |
+| QNX QEMU/runtime | Actual execution evidence | Not attempted | NOT_RUN |
 | README quick start | Executed as written | `make`, `make test`, and `./bin/funes doctor` run on this host | DONE (`VERIFIED_HOST_ONLY`) |
 | Security tests | Passed/failed counts | Hostile cases above are part of the 142-check suite | DONE (`VERIFIED_HOST_ONLY`) |
 | Bundle comparison | Material diff with verification first | `funes compare`: identical exit 0, changed source/artifact named, tampered input exit 2 | DONE (`VERIFIED_HOST_ONLY`) |
@@ -80,11 +105,13 @@ placeholder content.
   (RT2-04), Level 4 host-only test-evidence checks, the timeout regression
   carried from Level 1, and the schema v1->v2 compatibility boundary check,
   included).
-- Contract tests against the real QNX SDP: 0.
+- Contract tests against the real QNX SDP: 0; two real SDP cross-build smoke
+  runs were completed in SIFT (x86-64 and AArch64).
 - Synthetic/synthetic-labeled exercises: the tamper/missing/schema bundles
   are mutations of a real captured bundle, produced by the suite at test
   time; no pre-made "QNX evidence" exists anywhere in the repo.
-- Actual QNX SDK runs: 0. Actual QNX runtime runs: 0.
+- Actual QNX SDK build runs: 2 (x86-64 and AArch64, captured and verified).
+  Actual QNX target/runtime runs: 0.
 - Fuzzing: a bounded 30s-per-target libFuzzer smoke run exists in CI
   (`fuzz-smoke` job); this dev sandbox has no `clang`, so it was verified
   locally only via a stub harness, not a real fuzzing run (see
@@ -107,8 +134,9 @@ placeholder content.
 
 ## Blockers
 
-- Level 2 needs a licensed QNX SDP 8.0 on a supported host (see
-  `docs/QNX-SETUP.md`). Until then it remains `BLOCKED`, by design.
+- Level 2 now has a licensed SDP available in SIFT and real cross-builds have
+  been captured. Remaining work is the durable C08 handoff into the generator
+  and UI; target/runtime work remains separate and is not inferred.
 
 - A contract-only QNX harness is available with `make qnx-contract`. It uses
   an explicit fake `qcc` against a temporary copy of the fixture to verify

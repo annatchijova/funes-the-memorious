@@ -14,7 +14,7 @@ Live status summary:
 |---|---|---|
 | 0 | Foundations and Invariants | DONE |
 | 1 | Real Host Capture and Independent Verification | DONE (VERIFIED_HOST_ONLY) |
-| 2 | Genuine QNX SDP 8.0 Build Integration | BLOCKED |
+| 2 | Genuine QNX SDP 8.0 Build Integration | PARTIAL (real SIFT builds captured; durable handoff pending) |
 | 3 | Authenticated Provenance and Trust Policies | DONE (VERIFIED_HOST_ONLY) |
 | 4 | Test Evidence and QNX Runtime | PARTIAL (host slice DONE, VERIFIED_HOST_ONLY; QEMU/QNX runtime NOT_RUN, blocked by Level 2) |
 | 5 | Forensic Comparison and Audit UX | DONE (VERIFIED_HOST_ONLY) |
@@ -216,9 +216,12 @@ indefinitely — it is never marked done from contract tests alone.
 **Observable demo.** QNX build of the fixture with evidence, labeled with
 the execution taxonomy; host-only path remains separately labeled.
 
-**Status: BLOCKED.** Blocker: QNX SDP 8.0 is not installed on the founding
-host (`qcc` absent; `QNX_HOST`/`QNX_TARGET` unset — observed at founding).
-No QNX claim is made.
+**Status: PARTIAL.** The founding host shell remains without `qcc`, but the
+licensed SDP was installed and observed inside the isolated SIFT Ubuntu VM.
+FUNES captured and independently verified real QNX cross-builds for x86-64 and
+AArch64 with explicit target flags. The durable C08 handoff into the case
+generator/UI is still pending, and no target execution is claimed. See
+[`docs/QNX-SIFT-INTEGRATION.md`](QNX-SIFT-INTEGRATION.md).
 
 **Non-goals.** Running code on QNX hardware or QEMU (Level 4); supporting
 SDP versions other than 8.0.
@@ -321,8 +324,9 @@ broader safety certification. Host-only parts exit as `VERIFIED_HOST_ONLY`.
 **Observable demo.** Test run against the Level 2 fixture binary, including
 one deliberately failing test whose evidence is preserved and verified.
 
-**Status: PARTIAL.** Host-only slice is `DONE (VERIFIED_HOST_ONLY)`;
-target/QEMU parts remain `NOT_RUN`, blocked by Level 2 (no QNX SDP). Evidence
+**Status: PARTIAL.** Host-only slice is `DONE (VERIFIED_HOST_ONLY)`; a real
+QNX cross-build was captured in SIFT, while target/QEMU execution remains
+`NOT_RUN` and the durable C08 handoff is pending. Evidence
 for the host slice: `make test` reports `pass=142 fail=0` (see
 `docs/STATUS.md`), covering: every test record now carries a required
 `test.<n>.runtime` token (`host`, always, in this round — there is no real
