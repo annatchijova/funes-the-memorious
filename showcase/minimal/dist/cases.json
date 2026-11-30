@@ -1,11 +1,11 @@
 {
   "schema": "funes-evidence-cases/1",
-  "generatedAtUtc": "2026-11-30T06:35:27Z",
+  "generatedAtUtc": "2026-11-30T06:36:19Z",
   "generatedBy": "scripts/gen_cases.sh",
   "provenance": {
     "hostKernel": "Linux 6.14.0-37-generic x86_64",
     "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
-    "sourceCommit": "4962829463db3976cdd67e8989d4588d89ffe1ab",
+    "sourceCommit": "69da9fc8465bc43d2bd4945a0177d294d88ad8c4",
     "sourceDirty": true,
     "collectorSha256": "5e68fb776d063e56bafb2d2bc99edfae769b202de2e97650d71d75c3290b4952",
     "verifierSha256": "5f2ce4c3ce44a04121fc604c0d25b3ba5593fc472c95ddb1188e69dde716ebea",
@@ -221,7 +221,11 @@
       "command": "Build argv recorded in the bundle manifest (hex encoded)",
       "observed": [
         { "label": "recorded build exit status", "value": "0" },
+        { "label": "manifest SHA-256", "value": "0c68d069b43fd55cc94b7386ec3960b82be9e4ca617abcc9d1aabc548443308c" },
         { "label": "artifact SHA-256", "value": "189a539cb480a593a63d4aa391b78a55d49e7741c4e34c64a2de925bfbeabc7b" },
+        { "label": "artifact role", "value": "target-executable" },
+        { "label": "recorded source commit", "value": "02f79f98423f0d17a38dfd1712c5c42c2e76c491" },
+        { "label": "recorded source dirty", "value": "0" },
         { "label": "recorded QNX host presence", "value": "1" },
         { "label": "recorded QNX target presence", "value": "0" }
       ],

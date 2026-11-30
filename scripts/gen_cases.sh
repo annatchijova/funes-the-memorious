@@ -335,7 +335,11 @@ if [ -n "${QNX_CASE_BUNDLE:-}" ]; then
         "The supplied build bundle passed independent integrity verification. Toolchain authenticity and target execution are not established by the verifier." \
         "Build argv recorded in the bundle manifest (hex encoded)"
     obs "recorded build exit status" "$(manifest_field "$QNX_CASE_BUNDLE" build.exit_status)"
+    obs "manifest SHA-256" "$(sha256sum "$QNX_CASE_BUNDLE/manifest.txt" | cut -d' ' -f1)"
     obs "artifact SHA-256" "$(manifest_field "$QNX_CASE_BUNDLE" artifact.0.sha256)"
+    obs "artifact role" "$(manifest_field "$QNX_CASE_BUNDLE" artifact.0.role)"
+    obs "recorded source commit" "$(manifest_field "$QNX_CASE_BUNDLE" source.git_head)"
+    obs "recorded source dirty" "$(manifest_field "$QNX_CASE_BUNDLE" source.git_dirty)"
     obs "recorded QNX host presence" "$(manifest_field "$QNX_CASE_BUNDLE" qnx.host_present)"
     obs "recorded QNX target presence" "$(manifest_field "$QNX_CASE_BUNDLE" qnx.target_present)"
     verifier_begin "funes-verify <supplied bundle>" 0
