@@ -64,3 +64,19 @@ footer { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1
   .observed-block dl { grid-template-columns: 1fr; gap: 0 0; }
   .observed-block dd { margin-bottom: .6rem; }
 }
+
+/* Observatory presentation: case facts remain supplied by the evidence file. */
+body { background: radial-gradient(ellipse at 78% 0%, #15342f 0, transparent 38rem), #080d10; }
+.shell { width: min(100% - 2rem, 1160px); }
+.masthead { position: relative; overflow: hidden; min-height: 19rem; padding: 3rem 0; }
+.masthead::after { content: ""; position: absolute; right: 3%; top: -10rem; width: 28rem; aspect-ratio: 1; border: 1px solid #6ed8b633; border-radius: 50%; box-shadow: 0 0 0 3rem #6ed8b60a, 0 0 0 6rem #6ed8b608, inset 0 0 5rem #6ed8b60b; pointer-events: none; }
+.masthead > * { position: relative; z-index: 1; }
+h1 { font-size: clamp(3.4rem, 8vw, 7.4rem); }
+.repo-note { color: #9db4aa; line-height: 1.8; letter-spacing: .12em; }
+.case-picker { max-width: none; grid-template-columns: 1fr minmax(15rem, 32rem); align-items: center; padding: 1rem 0; }
+.case-panel { border-radius: .4rem; border-color: #365b51; background: linear-gradient(145deg, #14231f, #0d1518 52%); box-shadow: 0 2rem 5rem #0008, inset 0 1px #a4ffdb18; }
+.case-heading { border-bottom: 1px solid #406057; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+.status { background: #8dd7c412; }
+.observed-block, .verifier-block { border: 1px solid #345047; background: #091310aa; padding: 1.25rem; }
+.evidence-grid article { border-top-color: #72c9a7; }
+@media (max-width: 700px) { .case-picker { grid-template-columns: 1fr; } .masthead::after { right: -18rem; } }

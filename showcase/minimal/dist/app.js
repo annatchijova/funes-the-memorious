@@ -55,7 +55,7 @@ function renderCase(data, id) {
     caseStatus.textContent = evidenceCase.statusLabel;
     caseStatus.dataset.state = evidenceCase.state;
     commandLabel.textContent =
-        evidenceCase.verifier === null ? "Command, not executed" : "Observed command";
+        evidenceCase.verifier === null ? "Command, not executed" : evidenceCase.state === "OBSERVED_BUILD" ? "Recorded command" : "Observed command";
     caseCommand.textContent = evidenceCase.command;
     caseProves.textContent = evidenceCase.proves;
     caseDoesNotProve.textContent = evidenceCase.doesNotProve;

@@ -22,6 +22,13 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT HUP INT TERM
 FIXTURE="$TMP/qnx8-hello"
 BUNDLE="$TMP/evidence"
+if [ -n "${QNX_BUNDLE_OUT:-}" ]; then
+    BUNDLE=$QNX_BUNDLE_OUT
+    if [ -e "$BUNDLE" ] || [ -L "$BUNDLE" ]; then
+        echo "ERROR: bundle output already exists: $BUNDLE" >&2
+        exit 1
+    fi
+fi
 cp -R "$ROOT/examples/qnx8-hello" "$FIXTURE"
 
 echo "INFO: qcc=$QCC_PATH"
@@ -35,7 +42,7 @@ if ! "$ROOT/bin/funes" capture \
     --artifact "$FIXTURE/qnx8-hello:target-executable" \
     --timeout-sec 60 \
     -- make -C "$FIXTURE" clean all QCC="$QCC_PATH" QNX_TARGET_FLAGS="$QNX_TARGET_FLAGS"; then
-    echo "STATUS: FAIL — qcc build failed; captured bundle preserved at $BUNDLE" >&2
+    echo "STATUS: FAIL — qcc build failed; bundle path: $BUNDLE" >&2
     exit 1
 fi
 
@@ -44,4 +51,7 @@ grep -Fx 'qnx.host_present=1' "$BUNDLE/manifest.txt" >/dev/null
 grep -Fx 'qnx.target_present=0' "$BUNDLE/manifest.txt" >/dev/null
 
 echo "STATUS: BUILD_CAPTURED_AND_VERIFIED"
+if [ -n "${QNX_BUNDLE_OUT:-}" ]; then
+    echo "INFO: retained bundle at $BUNDLE"
+fi
 echo "LIMITATION: this proves a captured qcc build only; target execution and VERIFIED_REAL_QNX labeling remain separate evidence steps."

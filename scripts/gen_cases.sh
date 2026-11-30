@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.." || exit 1
 
 FUNES=./bin/funes
 VERIFY=./bin/funes-verify
-OUT=showcase/minimal/src/cases.json
+FINAL_OUT=showcase/minimal/src/cases.json
 
 if [ ! -x "$FUNES" ] || [ ! -x "$VERIFY" ]; then
     echo "gen_cases: build first (make)" >&2
@@ -23,6 +23,21 @@ fi
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/work"
+OUT="$TMP/cases.json"
+
+# Verify an explicitly supplied bundle before touching the published snapshot.
+if [ -n "${QNX_CASE_BUNDLE:-}" ]; then
+    if ! "$VERIFY" "$QNX_CASE_BUNDLE" >"$TMP/qnx-verify.txt" 2>&1; then
+        echo "gen_cases: supplied QNX bundle failed verification" >&2
+        cat "$TMP/qnx-verify.txt" >&2
+        exit 1
+    fi
+    if ! grep -Fx 'build.exit_status=0' "$QNX_CASE_BUNDLE/manifest.txt" >/dev/null ||
+       ! grep -Fx 'artifact_count=1' "$QNX_CASE_BUNDLE/manifest.txt" >/dev/null; then
+        echo "gen_cases: supplied bundle is not a successful single-artifact build" >&2
+        exit 1
+    fi
+fi
 
 # Bundle paths are host- and run-specific. They are rewritten to $WORK so the
 # published data shows the command shape without leaking the temp directory.
@@ -315,6 +330,19 @@ case_end "The imported report is bound to one artifact digest and labelled as im
 
 # ------------------------------------------------------ C08 / C09 QNX cases
 
+if [ -n "${QNX_CASE_BUNDLE:-}" ]; then
+    case_begin C08 "Supplied build record" OBSERVED_BUILD "BUILD RECORD VERIFIED" \
+        "The supplied build bundle passed independent integrity verification. Toolchain authenticity and target execution are not established by the verifier." \
+        "Build argv recorded in the bundle manifest (hex encoded)"
+    obs "recorded build exit status" "$(manifest_field "$QNX_CASE_BUNDLE" build.exit_status)"
+    obs "artifact SHA-256" "$(manifest_field "$QNX_CASE_BUNDLE" artifact.0.sha256)"
+    obs "recorded QNX host presence" "$(manifest_field "$QNX_CASE_BUNDLE" qnx.host_present)"
+    obs "recorded QNX target presence" "$(manifest_field "$QNX_CASE_BUNDLE" qnx.target_present)"
+    verifier_begin "funes-verify <supplied bundle>" 0
+    vlines_from "$TMP/qnx-verify.txt" '^(integrity_status|signature_status|signer_trust_status|artifact_status|test_observation_status|qnx_toolchain_status|error_code)='
+    case_end "The supplied build record and artifact bytes are internally consistent." \
+        "Compiler authenticity, QNX target execution, or software safety."
+else
 if [ "$QNX_STATUS" = "NOT_FOUND" ]; then
     C08_STATE=BLOCKED
     C08_LABEL=BLOCKED
@@ -333,6 +361,7 @@ obs "fake-qcc contract harness" "CONTRACT_TEST_ONLY (never QNX evidence)"
 verifier_none
 case_end "Nothing yet. This case is honestly waiting for a licensed SDP environment." \
     "Any QNX result whatsoever. Argument-formation contract tests are not QNX evidence."
+fi
 
 case_begin C09 "Real QNX or QEMU execution" NOT_RUN "NOT RUN" \
     "Target execution depends on C08 producing a real QNX artifact first. No QNX runtime run has been performed." \
@@ -346,4 +375,5 @@ case_end "Nothing yet. There is no target-execution path in the evidence model t
 
 printf '\n  ]\n}\n' >>"$OUT"
 
-echo "gen_cases: wrote $OUT"
+cp "$OUT" "$FINAL_OUT"
+echo "gen_cases: wrote $FINAL_OUT"

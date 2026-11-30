@@ -20,7 +20,7 @@ The file also carries the provenance of the run that produced it: host kernel,
 compiler, source commit and dirty state, the SHA-256 of both binaries, and the
 QNX toolchain status reported by `funes doctor`.
 
-Cases with no bundle (`C08`, `C09`) carry `"verifier": null`. The UI then says
+Cases without a supplied bundle carry `"verifier": null`. The UI then says
 no verifier was run instead of displaying invented output, and labels the
 command as not executed. If `cases.json` cannot be loaded at all, the page
 shows an error and no cases — it never falls back to placeholder content.
@@ -34,9 +34,21 @@ npm run build       # tsc, then copy index.html, styles.css and cases.json
 npm run serve
 ```
 
-Open <http://localhost:4174/>. The page fetches `cases.json`, so it must be
+Open <http://localhost:4174/showcase/minimal/dist/>. The page fetches `cases.json`, so it must be
 served rather than opened from `file://`.
 
+To include a retained build record in C08, run from the repository root:
+
+```sh
+QNX_CASE_BUNDLE=/path/to/bundle make cases
+npm --prefix showcase/minimal run build
+```
+
+The supplied bundle is verified before the snapshot is replaced. C08 reports
+the build record's integrity, not compiler authenticity or target execution.
+On an SDK host, set `QNX_BUNDLE_OUT` to a new path when running `make qnx-smoke`
+to retain its bundle.
+
 The selected cases and their claim boundaries follow
-[`docs/TEST-CASES.md`](../../docs/TEST-CASES.md). QNX stays explicitly
-`BLOCKED` until a real SDP environment produces evidence.
+[`docs/TEST-CASES.md`](../../docs/TEST-CASES.md). The supplied C08 record is
+checked for integrity; identifying the toolchain requires separate evidence.

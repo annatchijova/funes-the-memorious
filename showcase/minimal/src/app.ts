@@ -5,6 +5,7 @@
 
 type EvidenceState =
   | "VERIFIED_HOST_ONLY"
+  | "OBSERVED_BUILD"
   | "CONTRACT_TEST_ONLY"
   | "BLOCKED"
   | "NOT_RUN"
@@ -122,7 +123,7 @@ function renderCase(data: CaseData, id: string): void {
   // A case with no verifier run has no executed command either; say so
   // rather than labelling an instruction as an observation.
   commandLabel.textContent =
-    evidenceCase.verifier === null ? "Command, not executed" : "Observed command";
+    evidenceCase.verifier === null ? "Command, not executed" : evidenceCase.state === "OBSERVED_BUILD" ? "Recorded command" : "Observed command";
   caseCommand.textContent = evidenceCase.command;
   caseProves.textContent = evidenceCase.proves;
   caseDoesNotProve.textContent = evidenceCase.doesNotProve;

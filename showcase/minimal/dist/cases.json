@@ -1,11 +1,11 @@
 {
   "schema": "funes-evidence-cases/1",
-  "generatedAtUtc": "2026-11-29T04:32:29Z",
+  "generatedAtUtc": "2026-11-30T06:35:27Z",
   "generatedBy": "scripts/gen_cases.sh",
   "provenance": {
     "hostKernel": "Linux 6.14.0-37-generic x86_64",
     "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
-    "sourceCommit": "eab2d117b7f935ffa725dea0eee76d4db7905c33",
+    "sourceCommit": "4962829463db3976cdd67e8989d4588d89ffe1ab",
     "sourceDirty": true,
     "collectorSha256": "5e68fb776d063e56bafb2d2bc99edfae769b202de2e97650d71d75c3290b4952",
     "verifierSha256": "5f2ce4c3ce44a04121fc604c0d25b3ba5593fc472c95ddb1188e69dde716ebea",
@@ -107,7 +107,7 @@
       "command": "funes capture --out $WORK/b04 --timeout-sec 1 -- sleep 30",
       "observed": [
         { "label": "wall-clock seconds for the whole capture", "value": "1" },
-        { "label": "recorded elapsed_ms", "value": "1002" },
+        { "label": "recorded elapsed_ms", "value": "1001" },
         { "label": "signaled", "value": "1" },
         { "label": "signal", "value": "9" },
         { "label": "collector exit status", "value": "137" }
@@ -214,19 +214,31 @@
     },
     {
       "id": "C08",
-      "title": "Real QNX build",
-      "state": "BLOCKED",
-      "statusLabel": "BLOCKED",
-      "summary": "The real-SDP smoke runner exists and refuses to invent evidence. This host reports no QNX toolchain, so the case stays blocked rather than being filled with contract-test output.",
-      "command": "make qnx-smoke QNX_TARGET_FLAGS='-V<validated-target>'",
+      "title": "Supplied build record",
+      "state": "OBSERVED_BUILD",
+      "statusLabel": "BUILD RECORD VERIFIED",
+      "summary": "The supplied build bundle passed independent integrity verification. Toolchain authenticity and target execution are not established by the verifier.",
+      "command": "Build argv recorded in the bundle manifest (hex encoded)",
       "observed": [
-        { "label": "funes doctor qnx_toolchain_status", "value": "NOT_FOUND" },
-        { "label": "real QNX SDK runs on this host", "value": "0" },
-        { "label": "fake-qcc contract harness", "value": "CONTRACT_TEST_ONLY (never QNX evidence)" }
+        { "label": "recorded build exit status", "value": "0" },
+        { "label": "artifact SHA-256", "value": "189a539cb480a593a63d4aa391b78a55d49e7741c4e34c64a2de925bfbeabc7b" },
+        { "label": "recorded QNX host presence", "value": "1" },
+        { "label": "recorded QNX target presence", "value": "0" }
       ],
-      "verifier": null,
-      "proves": "Nothing yet. This case is honestly waiting for a licensed SDP environment.",
-      "doesNotProve": "Any QNX result whatsoever. Argument-formation contract tests are not QNX evidence."
+      "verifier": {
+        "command": "funes-verify <supplied bundle>",
+        "exitStatus": 0,
+        "lines": [
+          "integrity_status=INTEGRITY_VALID",
+          "signature_status=NOT_PRESENT",
+          "signer_trust_status=NOT_APPLICABLE",
+          "artifact_status=ALL_PRESENT",
+          "test_observation_status=NO_TEST_RECORD",
+          "qnx_toolchain_status=RECORDED_ABSENT_FLAGS"
+        ]
+      },
+      "proves": "The supplied build record and artifact bytes are internally consistent.",
+      "doesNotProve": "Compiler authenticity, QNX target execution, or software safety."
     },
     {
       "id": "C09",
