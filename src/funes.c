@@ -379,15 +379,23 @@ static void run_capture(char *const argv[], int timeout_sec, long long epoch_ove
     fcntl(err_pipe[0], F_SETFL, O_NONBLOCK);
     int open_out = 1, open_err = 1;
     int status = 0;
-    while (open_out || open_err) {
+    int child_reaped = 0;
+    int timeout_fired = 0;
+    while (open_out || open_err || !child_reaped) {
         struct timespec now;
         clock_gettime(CLOCK_MONOTONIC, &now);
         long elapsed = (long)((now.tv_sec - mono_start.tv_sec) * 1000 +
                               (now.tv_nsec - mono_start.tv_nsec) / 1000000);
-        if (timeout_sec > 0 && elapsed > (long)timeout_sec * 1000) {
+        pid_t waited = waitpid(pid, &status, WNOHANG);
+        if (waited == pid)
+            child_reaped = 1;
+        else if (waited < 0 && errno != EINTR)
+            child_reaped = 1;
+        if (!timeout_fired && timeout_sec > 0 && elapsed > (long)timeout_sec * 1000 &&
+            (open_out || open_err || !child_reaped)) {
             if (kill(-pid, SIGKILL) != 0 && errno != ESRCH)
                 die("cannot kill command process group: %s", strerror(errno));
-            break;
+            timeout_fired = 1;
         }
         struct pollfd fds[2];
         fds[0].fd = open_out ? out_pipe[0] : -1;
@@ -413,14 +421,18 @@ static void run_capture(char *const argv[], int timeout_sec, long long epoch_ove
     }
     close(out_pipe[0]);
     close(err_pipe[0]);
-    while (waitpid(pid, &status, 0) < 0) {
+    while (!child_reaped && waitpid(pid, &status, 0) < 0) {
         if (errno != EINTR) break;
     }
     struct timespec mono_end;
     clock_gettime(CLOCK_MONOTONIC, &mono_end);
     r->elapsed_ms = (long)((mono_end.tv_sec - mono_start.tv_sec) * 1000 +
                            (mono_end.tv_nsec - mono_start.tv_nsec) / 1000000);
-    if (WIFEXITED(status)) {
+    if (timeout_fired) {
+        r->signaled = 1;
+        r->sig = SIGKILL;
+        r->exit_status = 128 + SIGKILL;
+    } else if (WIFEXITED(status)) {
         r->exit_status = WEXITSTATUS(status);
         r->signaled = 0;
         r->sig = 0;

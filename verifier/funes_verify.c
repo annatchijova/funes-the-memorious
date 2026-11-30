@@ -22,6 +22,7 @@
 #include <dlfcn.h>
 
 #define MAX_MANIFEST_BYTES (1024u * 1024u)
+#define MAX_SEAL_BYTES 4096u
 #define MAX_BLOB_BYTES (64ull * 1024ull * 1024ull)
 #define MAX_LINES 10000
 #define MAX_LINE 8192
@@ -113,18 +114,23 @@ static bool parse_u64(const char *s, unsigned long long *out) {
     return true;
 }
 
+static void json_string(const char *s);
+
 static void report_and_exit(const char *integrity, const char *art,
                             const char *testobs, const char *qnxf) {
     if (g_json) {
-        printf("{\"integrity_status\":\"%s\",\"signature_status\":\"%s\","
-               "\"signer_trust_status\":\"%s\",\"signer_fingerprint_sha256\":\"%s\","
-               "\"artifact_status\":\"%s\","
-               "\"test_observation_status\":\"%s\",\"qnx_toolchain_status\":\"%s\","
-               "\"error_code\":\"%s\",\"detail\":\"%s\","
-               "\"limitations\":\"integrity is not authenticity; a valid signature "
-               "proves control of a key, not that an execution occurred; validity "
-               "does not certify software safety\"}\n",
-               integrity, g_sig, g_trust, g_fp, art, testobs, qnxf, g_code, g_detail);
+        fputs("{\"integrity_status\":", stdout); json_string(integrity);
+        fputs(",\"signature_status\":", stdout); json_string(g_sig);
+        fputs(",\"signer_trust_status\":", stdout); json_string(g_trust);
+        fputs(",\"signer_fingerprint_sha256\":", stdout); json_string(g_fp);
+        fputs(",\"artifact_status\":", stdout); json_string(art);
+        fputs(",\"test_observation_status\":", stdout); json_string(testobs);
+        fputs(",\"qnx_toolchain_status\":", stdout); json_string(qnxf);
+        fputs(",\"error_code\":", stdout); json_string(g_code);
+        fputs(",\"detail\":", stdout); json_string(g_detail);
+        fputs(",\"limitations\":\"integrity is not authenticity; a valid signature "
+              "proves control of a key, not that an execution occurred; validity "
+              "does not certify software safety\"}\n", stdout);
     } else {
         printf("integrity_status=%s\n", integrity);
         printf("signature_status=%s\n", g_sig);
@@ -433,6 +439,42 @@ static unsigned long long req_u64(const char *k) {
     return out;
 }
 
+static unsigned long long req_bounded_u64(const char *k, unsigned long long max) {
+    unsigned long long value = req_u64(k);
+    if (value > max) FAIL("BUNDLE_INVALID", 2, "key %s is out of range", k);
+    return value;
+}
+
+static void require_blob_reference(const char *digest_key, const char *label) {
+    const char *digest = get_val(digest_key);
+    if (!is_hex64(digest))
+        FAIL("BUNDLE_INVALID", 2, "%s digest malformed", label);
+    char blob_key[256];
+    snprintf(blob_key, sizeof(blob_key), "blob.%s", digest);
+    if (!has_key(blob_key))
+        FAIL("BUNDLE_INVALID", 2, "%s blob not referenced", label);
+}
+
+static void json_string(const char *s) {
+    putchar('"');
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+        switch (*p) {
+        case '"': fputs("\\\"", stdout); break;
+        case '\\': fputs("\\\\", stdout); break;
+        case '\b': fputs("\\b", stdout); break;
+        case '\f': fputs("\\f", stdout); break;
+        case '\n': fputs("\\n", stdout); break;
+        case '\r': fputs("\\r", stdout); break;
+        case '\t': fputs("\\t", stdout); break;
+        default:
+            if (*p < 0x20) printf("\\u%04x", (unsigned)*p);
+            else putchar(*p);
+            break;
+        }
+    }
+    putchar('"');
+}
+
 /* Signature phase exit helper: integrity already established by callers. */
 static void sig_fail(const char *code, int ex, const char *testobs, const char *qnxf,
                      const char *fmt, ...) {
@@ -491,6 +533,10 @@ int main(int argc, char **argv) {
     uint8_t *mbuf = read_file(mpath, &mlen);
     if (!mbuf) FAIL("BUNDLE_INVALID", 2, "manifest.txt unreadable");
     /* Seal first: a tampered manifest is reported as SEAL_MISMATCH. */
+    if (stat(spath, &st) != 0)
+        FAIL("BUNDLE_INVALID", 2, "SEAL.txt missing");
+    if ((unsigned long long)st.st_size > MAX_SEAL_BYTES)
+        FAIL("RESOURCE_LIMIT_EXCEEDED", 6, "SEAL.txt exceeds %u bytes", MAX_SEAL_BYTES);
     size_t slen = 0;
     uint8_t *sbuf = read_file(spath, &slen);
     if (!sbuf) FAIL("BUNDLE_INVALID", 2, "SEAL.txt missing");
@@ -523,6 +569,15 @@ int main(int argc, char **argv) {
     for (int i = 0; req[i]; i++) require_key(req[i]);
     if (strcmp(get_val("build.origin"), "OBSERVED") != 0)
         FAIL("BUNDLE_INVALID", 2, "build.origin must be OBSERVED");
+    req_bounded_u64("build.started_unix", ULLONG_MAX);
+    req_bounded_u64("build.elapsed_ms", ULLONG_MAX);
+    req_bounded_u64("build.exit_status", 255);
+    req_bounded_u64("build.signaled", 1);
+    req_bounded_u64("build.signal", 64);
+    req_bounded_u64("build.stdout_size", MAX_BLOB_BYTES);
+    req_bounded_u64("build.stderr_size", MAX_BLOB_BYTES);
+    req_bounded_u64("build.stdout_truncated", 1);
+    req_bounded_u64("build.stderr_truncated", 1);
     unsigned long long argc_b = req_u64("build.argv_count");
     if (argc_b == 0 || argc_b > 256) FAIL("BUNDLE_INVALID", 2, "build.argv_count out of range");
     for (unsigned long long i = 0; i < argc_b; i++) {
@@ -731,11 +786,40 @@ int main(int argc, char **argv) {
             any_observed = true;
             snprintf(k, sizeof(k), "test.%llu.stdout_sha256", i);
             require_key(k);
-            snprintf(k, sizeof(k), "blob.%s", get_val(k));
-            if (!has_key(k)) FAIL("BUNDLE_INVALID", 2, "test %llu stdout blob not referenced", i);
+            char stdout_key[128];
+            snprintf(stdout_key, sizeof(stdout_key), "test.%llu.stdout_sha256", i);
+            require_blob_reference(stdout_key, "test stdout");
+            snprintf(k, sizeof(k), "test.%llu.stderr_sha256", i);
+            require_key(k);
+            char stderr_key[128];
+            snprintf(stderr_key, sizeof(stderr_key), "test.%llu.stderr_sha256", i);
+            require_blob_reference(stderr_key, "test stderr");
+            snprintf(k, sizeof(k), "test.%llu.started_unix", i);
+            req_bounded_u64(k, ULLONG_MAX);
+            snprintf(k, sizeof(k), "test.%llu.elapsed_ms", i);
+            req_bounded_u64(k, ULLONG_MAX);
+            snprintf(k, sizeof(k), "test.%llu.exit_status", i);
+            req_bounded_u64(k, 255);
+            snprintf(k, sizeof(k), "test.%llu.signaled", i);
+            req_bounded_u64(k, 1);
+            snprintf(k, sizeof(k), "test.%llu.signal", i);
+            req_bounded_u64(k, 64);
+            snprintf(k, sizeof(k), "test.%llu.stdout_size", i);
+            req_bounded_u64(k, MAX_BLOB_BYTES);
+            snprintf(k, sizeof(k), "test.%llu.stderr_size", i);
+            req_bounded_u64(k, MAX_BLOB_BYTES);
+            snprintf(k, sizeof(k), "test.%llu.stdout_truncated", i);
+            req_bounded_u64(k, 1);
+            snprintf(k, sizeof(k), "test.%llu.stderr_truncated", i);
+            req_bounded_u64(k, 1);
         } else if (strcmp(org, "IMPORTED") == 0) {
             snprintf(k, sizeof(k), "test.%llu.report_sha256", i);
             require_key(k);
+            char report_key[128];
+            snprintf(report_key, sizeof(report_key), "test.%llu.report_sha256", i);
+            require_blob_reference(report_key, "test report");
+            snprintf(k, sizeof(k), "test.%llu.report_size", i);
+            req_bounded_u64(k, MAX_BLOB_BYTES);
         } else {
             FAIL("BUNDLE_INVALID", 2, "test %llu has unknown origin %s", i, org);
         }

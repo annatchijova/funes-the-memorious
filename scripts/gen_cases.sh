@@ -8,7 +8,7 @@
 #
 # QNX cases are emitted from what `funes doctor` actually reports. They are
 # never promoted from the fake-qcc contract harness.
-set -u
+set -eu
 cd "$(dirname "$0")/.." || exit 1
 
 FUNES=./bin/funes
@@ -193,10 +193,13 @@ case_end "The recorded host build and its observed test are internally consisten
 
 cp examples/host-hello/main.c "$TMP/work/broken.c"
 printf 'this is not valid C;\n' >>"$TMP/work/broken.c"
-$FUNES capture --out "$TMP/b02" --source "$TMP/work/broken.c" \
+if $FUNES capture --out "$TMP/b02" --source "$TMP/work/broken.c" \
     -- gcc -std=c11 -Wall -Wextra -Werror -O2 -o "$TMP/work/broken" "$TMP/work/broken.c" \
-    >"$TMP/c02.log" 2>&1
-C02_EXIT=$?
+    >"$TMP/c02.log" 2>&1; then
+    C02_EXIT=0
+else
+    C02_EXIT=$?
+fi
 $VERIFY "$TMP/b02" >"$TMP/v02.txt" 2>&1
 C02_VEXIT=$?
 C02_STDERR_BLOB=$(grep -c '^blob\.' "$TMP/b02/manifest.txt")
@@ -215,9 +218,12 @@ case_end "A failed build was observed and preserved verbatim; the bundle is stil
 
 # ----------------------------------------------- C03 real test fails
 
-$FUNES add-test --bundle "$TMP/b01" --artifact-sha256 "$ART" --name host-fail \
-    -- "$TMP/work/app" fail >"$TMP/c03.log" 2>&1
-C03_EXIT=$?
+if $FUNES add-test --bundle "$TMP/b01" --artifact-sha256 "$ART" --name host-fail \
+    -- "$TMP/work/app" fail >"$TMP/c03.log" 2>&1; then
+    C03_EXIT=0
+else
+    C03_EXIT=$?
+fi
 $VERIFY "$TMP/b01" >"$TMP/v03.txt" 2>&1
 C03_VEXIT=$?
 
@@ -236,8 +242,11 @@ case_end "An observed failure is kept inside a valid bundle instead of being lau
 # ------------------------------------------------ C04 real timeout
 
 START=$(date +%s)
-$FUNES capture --out "$TMP/b04" --timeout-sec 1 -- sleep 30 >"$TMP/c04.log" 2>&1
-C04_EXIT=$?
+if $FUNES capture --out "$TMP/b04" --timeout-sec 1 -- sleep 30 >"$TMP/c04.log" 2>&1; then
+    C04_EXIT=0
+else
+    C04_EXIT=$?
+fi
 END=$(date +%s)
 C04_WALL=$((END - START))
 $VERIFY "$TMP/b04" >"$TMP/v04.txt" 2>&1
@@ -261,8 +270,11 @@ case_end "The process was terminated at the bound and the termination itself is 
 cp -r "$TMP/b01" "$TMP/b05"
 MUT_BLOB="blobs/sha256/$ART"
 printf 'X' >>"$TMP/b05/$MUT_BLOB"
-$VERIFY "$TMP/b05" >"$TMP/v05.txt" 2>&1
-C05_VEXIT=$?
+if $VERIFY "$TMP/b05" >"$TMP/v05.txt" 2>&1; then
+    C05_VEXIT=0
+else
+    C05_VEXIT=$?
+fi
 
 case_begin C05 "Real bundle mutation is rejected" VERIFIED_HOST_ONLY "VERIFIED HOST ONLY" \
     "A disposable copy of the real C01 bundle had one byte appended to a recorded blob. The verifier names the mismatch and exits non-zero." \
@@ -284,8 +296,11 @@ $FUNES sign --bundle "$TMP/b06" --key "$TMP/seedA" >"$TMP/c06sign.log" 2>&1
 C06_SIGN_EXIT=$?
 $VERIFY --trusted-key "$TMP/pubA" "$TMP/b06" >"$TMP/v06a.txt" 2>&1
 C06_VEXIT_A=$?
-$VERIFY --trusted-key "$TMP/pubB" "$TMP/b06" >"$TMP/v06b.txt" 2>&1
-C06_VEXIT_B=$?
+if $VERIFY --trusted-key "$TMP/pubB" "$TMP/b06" >"$TMP/v06b.txt" 2>&1; then
+    C06_VEXIT_B=0
+else
+    C06_VEXIT_B=$?
+fi
 SEEDHEX=$(tail -n 1 "$TMP/seedA")
 if grep -rq "$SEEDHEX" "$TMP/b06"; then SEED_LEAK=LEAKED; else SEED_LEAK="absent from bundle"; fi
 

@@ -40,7 +40,7 @@ make cases                # regenerates showcase/minimal/src/cases.json from rea
 ./bin/funes doctor --json
 ```
 
-Observed test outcome: **142 PASS, 0 FAIL** (`RESULT: pass=142 fail=0`, suite
+Observed test outcome: **156 PASS, 0 FAIL** (`RESULT: pass=156 fail=0`, suite
 exit 0). The SHA-256 path is checked against the published `abc` vector.
 
 `make cases` ran and wrote `showcase/minimal/src/cases.json`: C01-C07 executed
@@ -81,7 +81,7 @@ must not be read as a live reflection of the VM until that handoff is built.
 | QNX 8 target compiled | Actual compiler and binary | FUNES captures for x86-64 and AArch64; persistent x86-64 bundle retained in SIFT | PARTIAL (real build captured; durable C08 handoff pending) |
 | QNX QEMU/runtime | Actual execution evidence | Not attempted | NOT_RUN |
 | README quick start | Executed as written | `make`, `make test`, and `./bin/funes doctor` run on this host | DONE (`VERIFIED_HOST_ONLY`) |
-| Security tests | Passed/failed counts | Hostile cases above are part of the 142-check suite | DONE (`VERIFIED_HOST_ONLY`) |
+| Security tests | Passed/failed counts | Hostile cases above are part of the 156-check suite | DONE (`VERIFIED_HOST_ONLY`) |
 | Bundle comparison | Material diff with verification first | `funes compare`: identical exit 0, changed source/artifact named, tampered input exit 2 | DONE (`VERIFIED_HOST_ONLY`) |
 | Red Team Round 1 | Findings fixed and re-induced | RT-01..RT-06 (+RT-02 follow-up) in suite; report in `docs/security/RED-TEAM-ROUND-1.md` | DONE (`VERIFIED_HOST_ONLY`) |
 | Host-vs-target test records | Every test record carries runtime=host\|target, enforced | Required key, invalid/missing token -> exit 2 `BUNDLE_INVALID`; collector always writes `host` (no real QNX execution path yet) | DONE (`VERIFIED_HOST_ONLY`) |
@@ -99,7 +99,7 @@ must not be read as a live reflection of the VM until that handoff is built.
 
 ## Test accounting
 
-- Actually run: 142 host checks (unit-via-CLI, integration, adversarial;
+- Actually run: 156 host checks (unit-via-CLI, integration, adversarial;
   Level 3 signing/trust, Level 5 comparison, Red Team Round 1 regressions
   RT-01..RT-06 plus the RT-02 follow-up, Red Team Round 2 regressions
   (RT2-04), Level 4 host-only test-evidence checks, the timeout regression
@@ -128,9 +128,10 @@ must not be read as a live reflection of the VM until that handoff is built.
   real in GitHub Actions, run `41836288042`. See
   `docs/ROADMAP.md`'s Level 6 closure note for the one remaining honest
   caveat (gitleaks CLI vs. the commercially-licensed Action wrapper).
-- Failures still open: none in the host suite. One defect was found and
-  fixed during Level 1 (duplicate blob key when stdout and stderr are
-  identical bytes; see commit message).
+- Failures still open: none in the host suite. The November 2026 red-team
+  round found and fixed timeout enforcement, unbounded seal reads, incomplete
+  test/report blob relationships, weak numeric validation, JSON escaping, and
+  fail-open case/QNX scripts. See `docs/RED-TEAM-ROUND-2026-11.md`.
 
 ## Blockers
 

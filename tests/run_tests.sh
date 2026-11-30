@@ -84,6 +84,46 @@ ELAPSED_MS=$(grep "^build.elapsed_ms=" "$TMP/btimeout/manifest.txt" | cut -d= -f
 $VERIFY "$TMP/btimeout" >"$TMP/vtimeout.txt" 2>&1
 expect_exit 0 $? "timed-out bundle still verifies as evidence (killed build is preserved, not hidden)"
 
+echo "== timeout enforcement after output pipes close =="
+START=$(date +%s)
+$FUNES capture --out "$TMP/btimeout_closed" --timeout-sec 1 -- \
+    sh -c 'exec 1>&- 2>&-; sleep 3' >"$TMP/captimeout_closed.log" 2>&1
+CLOSED_EXIT=$?
+END=$(date +%s)
+CLOSED_ELAPSED=$((END - START))
+[ "$CLOSED_ELAPSED" -lt 5 ]; ok $? "closed-pipe command is still bounded by timeout"
+expect_exit 137 "$CLOSED_EXIT" "closed-pipe timeout mirrors SIGKILL"
+grep -q "build.signaled=1" "$TMP/btimeout_closed/manifest.txt"; ok $? "closed-pipe timeout records signaled"
+grep -q "build.signal=9" "$TMP/btimeout_closed/manifest.txt"; ok $? "closed-pipe timeout records SIGKILL"
+
+echo "== verifier resource and relationship boundaries =="
+cp -r "$TMP/b1" "$TMP/bseal_oversized"
+truncate -s 4097 "$TMP/bseal_oversized/SEAL.txt"
+$VERIFY "$TMP/bseal_oversized" >"$TMP/vseal_oversized.txt" 2>&1
+expect_exit 6 $? "oversized SEAL.txt rejected before allocation"
+grep -q "RESOURCE_LIMIT_EXCEEDED" "$TMP/vseal_oversized.txt"; ok $? "oversized SEAL.txt named RESOURCE_LIMIT_EXCEEDED"
+
+cp -r "$TMP/b1" "$TMP/bdangling_stderr"
+sed -i '0,/^test\.0\.stderr_sha256=.*/s//test.0.stderr_sha256=0000000000000000000000000000000000000000000000000000000000000000/' "$TMP/bdangling_stderr/manifest.txt"
+NEWSEAL=$(sha256sum "$TMP/bdangling_stderr/manifest.txt" | cut -d' ' -f1)
+printf '%s  manifest.txt\n' "$NEWSEAL" >"$TMP/bdangling_stderr/SEAL.txt"
+$VERIFY "$TMP/bdangling_stderr" >"$TMP/vdangling_stderr.txt" 2>&1
+expect_exit 2 $? "observed test with dangling stderr rejected"
+grep -q "test stderr blob not referenced" "$TMP/vdangling_stderr.txt"; ok $? "dangling stderr named precisely"
+
+cp -r "$TMP/b1" "$TMP/bbad_status"
+sed -i 's/^build\.exit_status=.*/build.exit_status=not-a-number/' "$TMP/bbad_status/manifest.txt"
+NEWSEAL=$(sha256sum "$TMP/bbad_status/manifest.txt" | cut -d' ' -f1)
+printf '%s  manifest.txt\n' "$NEWSEAL" >"$TMP/bbad_status/SEAL.txt"
+$VERIFY "$TMP/bbad_status" >"$TMP/vbad_status.txt" 2>&1
+expect_exit 2 $? "malformed build exit status rejected"
+grep -q "build.exit_status is not a canonical unsigned integer" "$TMP/vbad_status.txt"; ok $? "malformed status named precisely"
+
+if $VERIFY --json '/tmp/not"exists' >"$TMP/vjson_quote.txt" 2>&1; then JSON_EXIT=0; else JSON_EXIT=$?; fi
+expect_exit 2 "$JSON_EXIT" "quoted diagnostic path still returns verifier error"
+python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "$TMP/vjson_quote.txt"
+ok $? "quoted diagnostic remains valid JSON"
+
 echo "== red team round 3: timeout process-tree containment =="
 $FUNES capture --out "$TMP/brt3_timeout" --timeout-sec 1 -- \
     sh -c "sleep 30 & child=\$!; printf '%s\\n' \"\$child\" > '$TMP/brt3_child.pid'; wait" \
@@ -248,6 +288,14 @@ $VERIFY "$TMP/b2" >"$TMP/vimp.txt" 2>&1
 expect_exit 0 $? "imported bundle integrity-valid"
 grep -q "test_observation_status=IMPORTED_ONLY" "$TMP/vimp.txt"; ok $? "imported never promoted to OBSERVED"
 grep -q "test.0.origin=IMPORTED" "$TMP/b2/manifest.txt"; ok $? "origin label IMPORTED in manifest"
+
+cp -r "$TMP/b2" "$TMP/b2_dangling_report"
+sed -i 's/^test\.0\.report_sha256=.*/test.0.report_sha256=0000000000000000000000000000000000000000000000000000000000000000/' "$TMP/b2_dangling_report/manifest.txt"
+NEWSEAL=$(sha256sum "$TMP/b2_dangling_report/manifest.txt" | cut -d' ' -f1)
+printf '%s  manifest.txt\n' "$NEWSEAL" >"$TMP/b2_dangling_report/SEAL.txt"
+$VERIFY "$TMP/b2_dangling_report" >"$TMP/vdangling_report.txt" 2>&1
+expect_exit 2 $? "imported report without a blob reference rejected"
+grep -q "test report blob not referenced" "$TMP/vdangling_report.txt"; ok $? "dangling report named precisely"
 
 echo "== unknown artifact association refused =="
 $FUNES add-test --bundle "$TMP/b2" \

@@ -73,3 +73,15 @@ stronger compliance is claimed for them.
 | `decision-record-discipline` | The SIFT document records the failed package-cache installation path, the recovery decision, accepted limitations, and explicit revisit triggers for C08/C09. |
 | `surgical-patcher` | Existing README, setup, roadmap, status, test-case, and skill records were changed through anchored patches with backups and `git diff --check`. |
 | `honest-degradation` | Host `BLOCKED`, VM build-captured, C08 handoff-pending, and C09 `NOT_RUN` remain distinct states; no QNX execution is inferred from a successful cross-build. |
+
+## Red-team round and remediation pass
+
+| Skill | Observable application |
+|---|---|
+| `audit-before-patch` | Every reported finding was re-read against the live source before patching; stale or design-intended behavior was not changed. |
+| `discriminating-proof` | Timeout, dangling-blob, malformed-field, oversized-seal, and invalid-JSON hypotheses were confirmed with runtime controls before remediation. |
+| `invariant-hunting` | The fixes preserve the invariants that observed execution, blob relationships, and typed status fields survive serialization into verification. |
+| `resource-exhaustion-review` | `SEAL.txt` receives a stat-first size bound before allocation; the timeout remains enforced after output pipes close. |
+| `pipeline-trust` | The generator and QNX smoke runner now fail closed at subprocess boundaries and retain failure evidence instead of publishing or discarding it. |
+| `falsifiable-testing` | Regression tests were added for the exact hostile inputs that previously passed; the pre-fix behavior was reproduced before implementation. |
+| `git-discipline` | No history rewriting or force operations were used; final state was checked with `git status`, `git log`, and branch inspection. |
