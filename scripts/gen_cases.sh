@@ -33,8 +33,19 @@ if [ -n "${QNX_CASE_BUNDLE:-}" ]; then
         exit 1
     fi
     if ! grep -Fx 'build.exit_status=0' "$QNX_CASE_BUNDLE/manifest.txt" >/dev/null ||
-       ! grep -Fx 'artifact_count=1' "$QNX_CASE_BUNDLE/manifest.txt" >/dev/null; then
-        echo "gen_cases: supplied bundle is not a successful single-artifact build" >&2
+       ! grep -Fx 'artifact_count=1' "$QNX_CASE_BUNDLE/manifest.txt" >/dev/null ||
+       ! grep -Fx 'artifact.0.role=target-executable' "$QNX_CASE_BUNDLE/manifest.txt" >/dev/null ||
+       ! grep -Fx 'qnx.host_present=1' "$QNX_CASE_BUNDLE/manifest.txt" >/dev/null; then
+        echo "gen_cases: supplied bundle lacks a successful QNX host build record" >&2
+        exit 1
+    fi
+    if [ -z "${QNX_CASE_TARGET_FLAGS:-}" ]; then
+        echo "gen_cases: set QNX_CASE_TARGET_FLAGS to the validated target selection" >&2
+        exit 1
+    fi
+    QNX_TARGET_ARG=$(printf 'QNX_TARGET_FLAGS=%s' "$QNX_CASE_TARGET_FLAGS" | od -An -tx1 | tr -d ' \n')
+    if ! grep -Fx "build.argv.6.hex=$QNX_TARGET_ARG" "$QNX_CASE_BUNDLE/manifest.txt" >/dev/null; then
+        echo "gen_cases: target selection does not match recorded build argv" >&2
         exit 1
     fi
 fi
@@ -346,9 +357,10 @@ case_end "The imported report is bound to one artifact digest and labelled as im
 # ------------------------------------------------------ C08 / C09 QNX cases
 
 if [ -n "${QNX_CASE_BUNDLE:-}" ]; then
-    case_begin C08 "Supplied build record" OBSERVED_BUILD "BUILD RECORD VERIFIED" \
-        "The supplied build bundle passed independent integrity verification. Toolchain authenticity and target execution are not established by the verifier." \
+    case_begin C08 "Supplied QNX build record" OBSERVED_BUILD "QNX BUILD CAPTURED" \
+        "The supplied QNX host build record passed independent integrity verification. The target flag and qcc presence are recorded; toolchain authenticity and target execution remain separate claims." \
         "Build argv recorded in the bundle manifest (hex encoded)"
+    obs "validated target selection" "$QNX_CASE_TARGET_FLAGS"
     obs "recorded build exit status" "$(manifest_field "$QNX_CASE_BUNDLE" build.exit_status)"
     obs "manifest SHA-256" "$(sha256sum "$QNX_CASE_BUNDLE/manifest.txt" | cut -d' ' -f1)"
     obs "artifact SHA-256" "$(manifest_field "$QNX_CASE_BUNDLE" artifact.0.sha256)"
@@ -383,8 +395,8 @@ case_end "Nothing yet. This case is honestly waiting for a licensed SDP environm
 fi
 
 case_begin C09 "Real QNX or QEMU execution" NOT_RUN "NOT RUN" \
-    "Target execution depends on C08 producing a real QNX artifact first. No QNX runtime run has been performed." \
-    "(blocked behind C08)"
+    "A QNX target or QEMU execution has not been recorded. A captured cross-build does not establish runtime behavior." \
+    "Requires a supported QNX target or QEMU runtime"
 obs "real QNX runtime runs" "0"
 obs "depends on" "C08"
 obs "test runtime tokens available today" "host"

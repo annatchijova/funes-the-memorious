@@ -1,6 +1,6 @@
 # QNX SDP integration through SIFT
 
-Status: `PARTIAL — real QNX builds captured; durable C08/UI integration pending`.
+Status: `PARTIAL — real QNX builds captured; C08/UI integration complete; C09 pending`.
 Language: English.
 
 This document records the observed QNX work performed on 2026-11-30. It is
@@ -130,7 +130,7 @@ the verifier computes its summary from both presence flags, it reports
 manifest contains `qnx.host_present=1` and the build used real `qcc`. This is
 an existing semantic sharp edge to clarify in a future patch.
 
-The current case generator was also run inside SIFT. It recorded:
+An earlier case generation inside SIFT, before bundle handoff, recorded:
 
 ```text
 qnxToolchainStatus=FOUND_ON_PATH_UNVERIFIED
@@ -138,15 +138,14 @@ C08=NOT_RUN
 C09=NOT_RUN
 ```
 
-That result is honest about what the generator consumes, but it exposes the
-next integration task: `make cases` reads `funes doctor` and does not consume
-the persistent C08 bundle. The smoke runner normally deletes its temporary
-bundle after success, so C08 is not yet propagated into the UI automatically.
+The current generator consumed the retained x86-64 bundle and target selection.
+The committed UI now shows its actual digest, source commit, build status, and
+verifier output. The AArch64 bundle remains retained for independent review.
 
 Current claims:
 
 - `C08`: real QNX cross-build captured and independently verified in SIFT;
-  durable generator/UI promotion is pending.
+  the x86-64 record is displayed in the UI with its provenance.
 - `C09`: `NOT_RUN`; no QNX target or QEMU execution has occurred.
 - Software safety, coverage, authenticity, and target runtime behavior remain
   unclaimed.
@@ -168,18 +167,17 @@ The following evidence would reopen or downgrade the current C08 claim:
 - the bundle's source, command, artifact, or toolchain provenance cannot be
   reproduced from the SIFT checkout.
 
-C08 may be promoted in the UI only after its retained bundle is consumed by
-the generator with those checks visible. C09 may be promoted only after a
+C08 is now represented in the UI from the retained x86-64 bundle. The generator
+checks the verifier result, recorded QNX host presence, artifact role, build
+status, and exact target selection in the command vector. These checks do not
+authenticate the toolchain beyond the producer's recorded data. C09 may be
+promoted only after a
 separate target or QEMU run records the runtime command, target identity,
 artifact association, output, and exit status. A successful cross-build alone
 cannot satisfy that condition.
 
 ## Next integration steps
 
-1. Make `scripts/gen_cases.sh` consume a retained, verified C08 bundle and
-   preserve its target, compiler, flags, artifact digest, and verifier output.
-2. Regenerate `cases.json` inside SIFT, copy only the generated case data back
-   to the host checkout, and review the provenance before committing it.
-3. Repeat for AArch64 if both target records are useful in the UI.
-4. Treat C09 as a separate experiment requiring a genuinely supported QNX
+1. Consider a separate AArch64 case if both target records are useful in the UI.
+2. Treat C09 as a separate experiment requiring a genuinely supported QNX
    target or QEMU image; do not infer it from the successful cross-build.

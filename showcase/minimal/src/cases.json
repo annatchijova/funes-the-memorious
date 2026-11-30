@@ -1,13 +1,13 @@
 {
   "schema": "funes-evidence-cases/1",
-  "generatedAtUtc": "2026-11-30T11:42:26Z",
+  "generatedAtUtc": "2026-11-30T13:23:43Z",
   "generatedBy": "scripts/gen_cases.sh",
   "provenance": {
     "hostKernel": "Linux 6.14.0-37-generic x86_64",
     "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
-    "sourceCommit": "893d2b05706e024fb6685b3c14995071d8e01d46",
+    "sourceCommit": "c84aaae826812824db6d668b42a91c588774e938",
     "sourceDirty": true,
-    "collectorSha256": "12f8a2d6571c08d5d6bd5cf0f2803094a5a9c4d2e0abcafe652d005d28e24f52",
+    "collectorSha256": "7d690462b60556e7992089e96059a50c33ba0420505fc2b08adb8e3984a862f6",
     "verifierSha256": "38dde071c83855ad1191b40a88f26f1850a0522151e5dd1f370a4e136cb06681",
     "qnxToolchainStatus": "NOT_FOUND"
   },
@@ -214,27 +214,44 @@
     },
     {
       "id": "C08",
-      "title": "Real QNX build",
-      "state": "BLOCKED",
-      "statusLabel": "BLOCKED",
-      "summary": "The real-SDP smoke runner exists and refuses to invent evidence. This host reports no QNX toolchain, so the case stays blocked rather than being filled with contract-test output.",
-      "command": "make qnx-smoke QNX_TARGET_FLAGS='-V<validated-target>'",
+      "title": "Supplied QNX build record",
+      "state": "OBSERVED_BUILD",
+      "statusLabel": "QNX BUILD CAPTURED",
+      "summary": "The supplied QNX host build record passed independent integrity verification. The target flag and qcc presence are recorded; toolchain authenticity and target execution remain separate claims.",
+      "command": "Build argv recorded in the bundle manifest (hex encoded)",
       "observed": [
-        { "label": "funes doctor qnx_toolchain_status", "value": "NOT_FOUND" },
-        { "label": "real QNX SDK runs on this host", "value": "0" },
-        { "label": "fake-qcc contract harness", "value": "CONTRACT_TEST_ONLY (never QNX evidence)" }
+        { "label": "validated target selection", "value": "-Vgcc_ntox86_64" },
+        { "label": "recorded build exit status", "value": "0" },
+        { "label": "manifest SHA-256", "value": "da973964251004ab83867df2c6c640dfe756d974ddd8c1f09f8145a3ad4c011f" },
+        { "label": "artifact SHA-256", "value": "189a539cb480a593a63d4aa391b78a55d49e7741c4e34c64a2de925bfbeabc7b" },
+        { "label": "artifact role", "value": "target-executable" },
+        { "label": "recorded source commit", "value": "f922d55b666cb279ce0240e0ad3215b0e4a13d6e" },
+        { "label": "recorded source dirty", "value": "0" },
+        { "label": "recorded QNX host presence", "value": "1" },
+        { "label": "recorded QNX target presence", "value": "0" }
       ],
-      "verifier": null,
-      "proves": "Nothing yet. This case is honestly waiting for a licensed SDP environment.",
-      "doesNotProve": "Any QNX result whatsoever. Argument-formation contract tests are not QNX evidence."
+      "verifier": {
+        "command": "funes-verify <supplied bundle>",
+        "exitStatus": 0,
+        "lines": [
+          "integrity_status=INTEGRITY_VALID",
+          "signature_status=NOT_PRESENT",
+          "signer_trust_status=NOT_APPLICABLE",
+          "artifact_status=ALL_PRESENT",
+          "test_observation_status=NO_TEST_RECORD",
+          "qnx_toolchain_status=RECORDED_ABSENT_FLAGS"
+        ]
+      },
+      "proves": "The supplied build record and artifact bytes are internally consistent.",
+      "doesNotProve": "Compiler authenticity, QNX target execution, or software safety."
     },
     {
       "id": "C09",
       "title": "Real QNX or QEMU execution",
       "state": "NOT_RUN",
       "statusLabel": "NOT RUN",
-      "summary": "Target execution depends on C08 producing a real QNX artifact first. No QNX runtime run has been performed.",
-      "command": "(blocked behind C08)",
+      "summary": "A QNX target or QEMU execution has not been recorded. A captured cross-build does not establish runtime behavior.",
+      "command": "Requires a supported QNX target or QEMU runtime",
       "observed": [
         { "label": "real QNX runtime runs", "value": "0" },
         { "label": "depends on", "value": "C08" },

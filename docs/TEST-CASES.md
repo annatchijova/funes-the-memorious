@@ -98,15 +98,14 @@ verifier's real exit status and status lines. The file carries the provenance
 of the generating run: host kernel, compiler, source commit and dirty state,
 the SHA-256 of both binaries, and `funes doctor`'s QNX toolchain status.
 
-C08 and C09 are emitted with `"verifier": null`, because no bundle exists to
-verify. The UI states that no verifier was run rather than rendering output
-for a run that never happened. C08's state follows what `funes doctor`
-actually reports: `BLOCKED` while the toolchain is `NOT_FOUND`, and `NOT_RUN`
-once a toolchain appears but no real SDP build has been captured yet. It is
-never promoted to a QNX claim by the generator.
+C09 is emitted with `"verifier": null` until target execution is observed.
+Without a supplied bundle, C08 follows `funes doctor`: `BLOCKED` when the
+toolchain is absent and `NOT_RUN` when it is present but no build was supplied.
+With a retained bundle, C08 shows the verifier output and recorded QNX build
+fields after the generator checks its target selection and build record.
 
 Observed state as of the last generation: C01-C07 `VERIFIED_HOST_ONLY`,
-C08 `BLOCKED`, C09 `NOT_RUN`.
+C08 `OBSERVED_BUILD` from the retained x86-64 bundle, C09 `NOT_RUN`.
 
 ## SIFT observation — 2026-11-30
 
@@ -118,10 +117,10 @@ The licensed SDP was then exercised inside the SIFT Ubuntu VM through FUNES.
 binaries. The x86-64 bundle was retained outside the repository for review.
 
 This advances C08 from “SDK unavailable” to “real cross-build captured and
-verified”, but it does not yet change the committed `cases.json`: the current
-generator only reads `funes doctor` and does not consume a retained C08 bundle.
-The next implementation step is to make the smoke runner's output durable and
-feed its verified fields into the UI. C09 remains `NOT_RUN` because no QNX
+verified”. The retained x86-64 bundle at commit f922d55 was verified and
+consumed by the generator with an explicit target selection; the committed
+case snapshot now includes its manifest and artifact digests. C09 remains
+`NOT_RUN` because no QNX
 target or QEMU execution occurred.
 
 ## Definition of done

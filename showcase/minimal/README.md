@@ -40,11 +40,14 @@ served rather than opened from `file://`.
 To include a retained build record in C08, run from the repository root:
 
 ```sh
-QNX_CASE_BUNDLE=/path/to/bundle make cases
+QNX_CASE_BUNDLE=/path/to/bundle QNX_CASE_TARGET_FLAGS=-Vgcc_ntox86_64 make cases
 npm --prefix showcase/minimal run build
 ```
 
-The supplied bundle is verified before the snapshot is replaced. C08 reports
+The supplied bundle is verified before the snapshot is replaced. The generator
+also requires a successful single target executable build, recorded QNX host
+presence, and an exact match between the supplied target selection and
+`build.argv.6.hex`. C08 reports
 the build record's integrity, not compiler authenticity or target execution.
 On an SDK host, set `QNX_BUNDLE_OUT` to a new path when running `make qnx-smoke`
 to retain its bundle.

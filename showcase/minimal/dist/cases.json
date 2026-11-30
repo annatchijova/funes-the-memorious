@@ -1,14 +1,14 @@
 {
   "schema": "funes-evidence-cases/1",
-  "generatedAtUtc": "2026-11-30T06:36:19Z",
+  "generatedAtUtc": "2026-11-30T13:23:43Z",
   "generatedBy": "scripts/gen_cases.sh",
   "provenance": {
     "hostKernel": "Linux 6.14.0-37-generic x86_64",
     "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
-    "sourceCommit": "69da9fc8465bc43d2bd4945a0177d294d88ad8c4",
+    "sourceCommit": "c84aaae826812824db6d668b42a91c588774e938",
     "sourceDirty": true,
-    "collectorSha256": "5e68fb776d063e56bafb2d2bc99edfae769b202de2e97650d71d75c3290b4952",
-    "verifierSha256": "5f2ce4c3ce44a04121fc604c0d25b3ba5593fc472c95ddb1188e69dde716ebea",
+    "collectorSha256": "7d690462b60556e7992089e96059a50c33ba0420505fc2b08adb8e3984a862f6",
+    "verifierSha256": "38dde071c83855ad1191b40a88f26f1850a0522151e5dd1f370a4e136cb06681",
     "qnxToolchainStatus": "NOT_FOUND"
   },
   "verifierLimitations": "integrity is not authenticity; authenticity would not prove execution; validity does not certify software safety",
@@ -106,8 +106,8 @@
       "summary": "A real 30-second command was run under a 1-second timeout. It was killed, not abandoned, and the kill is recorded as a signal rather than as a result.",
       "command": "funes capture --out $WORK/b04 --timeout-sec 1 -- sleep 30",
       "observed": [
-        { "label": "wall-clock seconds for the whole capture", "value": "1" },
-        { "label": "recorded elapsed_ms", "value": "1001" },
+        { "label": "wall-clock seconds for the whole capture", "value": "2" },
+        { "label": "recorded elapsed_ms", "value": "1201" },
         { "label": "signaled", "value": "1" },
         { "label": "signal", "value": "9" },
         { "label": "collector exit status", "value": "137" }
@@ -214,17 +214,18 @@
     },
     {
       "id": "C08",
-      "title": "Supplied build record",
+      "title": "Supplied QNX build record",
       "state": "OBSERVED_BUILD",
-      "statusLabel": "BUILD RECORD VERIFIED",
-      "summary": "The supplied build bundle passed independent integrity verification. Toolchain authenticity and target execution are not established by the verifier.",
+      "statusLabel": "QNX BUILD CAPTURED",
+      "summary": "The supplied QNX host build record passed independent integrity verification. The target flag and qcc presence are recorded; toolchain authenticity and target execution remain separate claims.",
       "command": "Build argv recorded in the bundle manifest (hex encoded)",
       "observed": [
+        { "label": "validated target selection", "value": "-Vgcc_ntox86_64" },
         { "label": "recorded build exit status", "value": "0" },
-        { "label": "manifest SHA-256", "value": "0c68d069b43fd55cc94b7386ec3960b82be9e4ca617abcc9d1aabc548443308c" },
+        { "label": "manifest SHA-256", "value": "da973964251004ab83867df2c6c640dfe756d974ddd8c1f09f8145a3ad4c011f" },
         { "label": "artifact SHA-256", "value": "189a539cb480a593a63d4aa391b78a55d49e7741c4e34c64a2de925bfbeabc7b" },
         { "label": "artifact role", "value": "target-executable" },
-        { "label": "recorded source commit", "value": "02f79f98423f0d17a38dfd1712c5c42c2e76c491" },
+        { "label": "recorded source commit", "value": "f922d55b666cb279ce0240e0ad3215b0e4a13d6e" },
         { "label": "recorded source dirty", "value": "0" },
         { "label": "recorded QNX host presence", "value": "1" },
         { "label": "recorded QNX target presence", "value": "0" }
@@ -249,8 +250,8 @@
       "title": "Real QNX or QEMU execution",
       "state": "NOT_RUN",
       "statusLabel": "NOT RUN",
-      "summary": "Target execution depends on C08 producing a real QNX artifact first. No QNX runtime run has been performed.",
-      "command": "(blocked behind C08)",
+      "summary": "A QNX target or QEMU execution has not been recorded. A captured cross-build does not establish runtime behavior.",
+      "command": "Requires a supported QNX target or QEMU runtime",
       "observed": [
         { "label": "real QNX runtime runs", "value": "0" },
         { "label": "depends on", "value": "C08" },
