@@ -22,7 +22,7 @@ Human output and `--json` output carry the same fields:
 | `signer_trust_status` | `NOT_APPLICABLE` (no signature), `UNTRUSTED_SIGNER`, `TRUSTED_SIGNER` (matches the reviewer-supplied `--trusted-key`), `NOT_CHECKED` (same unreached-phase case as `signature_status` above) |
 | `test_observation_status` | `OBSERVED` if at least one `OBSERVED` test record exists and integrity is valid; `IMPORTED_ONLY` if tests exist but all are `IMPORTED`; `NO_TEST_RECORD` otherwise |
 | `artifact_status` | `ALL_PRESENT`, `MISSING`, `DIGEST_MISMATCH`, `NOT_CHECKED` |
-| `qnx_toolchain_status` | `RECORDED_PRESENT_FLAGS` / `RECORDED_ABSENT_FLAGS` (what the manifest records about `qcc` discovery and the reserved QNX target flag; not a QNX verification) |
+| `qnx_toolchain_status` | `RECORDED_ABSENT_FLAGS` (manifest records neither flag), `RECORDED_HOST_TOOLCHAIN_FLAGS` (`qnx.host_present=1`, `qnx.target_present=0`: the shape a real `qcc` cross-build produces, since the collector pins `target_present` to 0 until a genuine target artifact is recorded), `RECORDED_PRESENT_FLAGS` (both flags set; reserved for that future target-recording path). All three report what the manifest records about `qcc` discovery and the QNX target flag; none is a QNX verification, and none authenticates the toolchain. |
 | `limitations` | Fixed statements: integrity is not authenticity; authenticity would not prove execution; validity does not certify software safety |
 
 There is no universal `SAFE`, `TRUSTED`, or numeric confidence output, at any

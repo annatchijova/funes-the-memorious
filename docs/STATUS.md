@@ -40,20 +40,25 @@ make cases                # regenerates showcase/minimal/src/cases.json from rea
 ./bin/funes doctor --json
 ```
 
-Observed test outcome: **156 PASS, 0 FAIL** (`RESULT: pass=156 fail=0`, suite
+Observed test outcome: **166 PASS, 0 FAIL** (`RESULT: pass=166 fail=0`, suite
 exit 0). The SHA-256 path is checked against the published `abc` vector.
 
 `make cases` ran and wrote `showcase/minimal/src/cases.json`: C01-C07 executed
-for real and verified (`VERIFIED_HOST_ONLY`), C08 `BLOCKED` and C09 `NOT_RUN`,
-both emitted with no verifier block because no bundle exists for them. The
-page rendering that file was checked in a browser, including its fail-closed
-path: with `cases.json` absent it shows an error and no cases rather than
-placeholder content.
+for real and verified (`VERIFIED_HOST_ONLY`). C08 now carries the retained SIFT
+QNX build record (`OBSERVED_BUILD`), consumed from the bundle via
+`QNX_CASE_BUNDLE`; C09 stays `NOT_RUN` and is emitted with no verifier block,
+because no target execution has happened. The page rendering that file was
+checked in a browser, including its fail-closed path: with `cases.json` absent
+it shows an error and no cases rather than placeholder content.
 
-Inside SIFT, `make cases` recorded `qnxToolchainStatus=FOUND_ON_PATH_UNVERIFIED`
-but left C08 and C09 as `NOT_RUN`, because the generator currently does not
-consume the retained C08 bundle. The host checkout's generated data therefore
-must not be read as a live reflection of the VM until that handoff is built.
+Inside SIFT, an earlier `make cases` recorded
+`qnxToolchainStatus=FOUND_ON_PATH_UNVERIFIED` and left C08 and C09 as
+`NOT_RUN`, before the generator could consume a retained bundle. That handoff
+now exists: `QNX_CASE_BUNDLE` plus `QNX_CASE_TARGET_FLAGS` verify the bundle
+and emit the C08 record. The host checkout's generated data is still a
+snapshot of the run that produced it, not a live reflection of the VM, and the
+generator now refuses to regenerate over a published C08 QNX record unless the
+bundle is supplied again (or `FUNES_DROP_QNX_CASE=1` is set deliberately).
 
 ## Validation matrix
 
@@ -81,7 +86,7 @@ must not be read as a live reflection of the VM until that handoff is built.
 | QNX 8 target compiled | Actual compiler and binary | FUNES captures for x86-64 and AArch64; persistent x86-64 bundle retained in SIFT | PARTIAL (real build captured; durable C08 handoff pending) |
 | QNX QEMU/runtime | Actual execution evidence | Not attempted | NOT_RUN |
 | README quick start | Executed as written | `make`, `make test`, and `./bin/funes doctor` run on this host | DONE (`VERIFIED_HOST_ONLY`) |
-| Security tests | Passed/failed counts | Hostile cases above are part of the 156-check suite | DONE (`VERIFIED_HOST_ONLY`) |
+| Security tests | Passed/failed counts | Hostile cases above are part of the 166-check suite | DONE (`VERIFIED_HOST_ONLY`) |
 | Bundle comparison | Material diff with verification first | `funes compare`: identical exit 0, changed source/artifact named, tampered input exit 2 | DONE (`VERIFIED_HOST_ONLY`) |
 | Red Team Round 1 | Findings fixed and re-induced | RT-01..RT-06 (+RT-02 follow-up) in suite; report in `docs/security/RED-TEAM-ROUND-1.md` | DONE (`VERIFIED_HOST_ONLY`) |
 | Host-vs-target test records | Every test record carries runtime=host\|target, enforced | Required key, invalid/missing token -> exit 2 `BUNDLE_INVALID`; collector always writes `host` (no real QNX execution path yet) | DONE (`VERIFIED_HOST_ONLY`) |
@@ -95,11 +100,12 @@ must not be read as a live reflection of the VM until that handoff is built.
 | Static-analysis lint gate | Every real finding fixed, every false positive justified inline | `cppcheck --enable=warning,style --check-level=exhaustive`, CI `lint` job; `die()` marked `__attribute__((noreturn))` (the real fix behind 4 false-positive `doubleFree` reports), several genuine const-correctness fixes, 2 true false positives suppressed with a one-line reason each (grep `cppcheck-suppress`) | DONE (`VERIFIED_HOST_ONLY`; passed for real in GitHub Actions, run `41836288042`) |
 | Secret scanning | No committed secret, including in history | `gitleaks detect --source . -v` (MIT-licensed CLI, not the commercially-licensed `gitleaks-action` wrapper) run locally against all 12 commits: `no leaks found`; CI `secret-scan` job runs the same on every push | DONE (`VERIFIED_HOST_ONLY`; passed for real in GitHub Actions, run `41836288042`) |
 | Packaged release + limitation matrix | Verifiable artifact, checksummed; plain-language limitation statement | `scripts/release.sh` produces `dist/funes-<sha>.tar.gz` + `.SHA256SUMS`; `sha256sum -c` verified `OK` locally; `docs/LIMITATIONS.md` for the reader-facing boundary statement (`docs/STATUS.md`, this file, stays the detailed log) | DONE (`VERIFIED_HOST_ONLY`; creating an actual git tag or GitHub Release is left to the author, by design) |
-| Evidence cases shown in the UI | Rendered from real runs, not hand-written case text | `make cases` (`scripts/gen_cases.sh`) executes C01-C07, reads the manifests back, runs `funes-verify` and records its real exit status and status lines into `showcase/minimal/src/cases.json`; C08/C09 carry no verifier block and the page says so; with the file absent the page shows an error and no cases | DONE (`VERIFIED_HOST_ONLY`; C08 `BLOCKED`, C09 `NOT_RUN` as reported by `funes doctor`) |
+| Evidence cases shown in the UI | Rendered from real runs, not hand-written case text | `make cases` (`scripts/gen_cases.sh`) executes C01-C07, reads the manifests back, runs `funes-verify` and records its real exit status and status lines into `showcase/minimal/src/cases.json`; C08/C09 carry no verifier block and the page says so; with the file absent the page shows an error and no cases | DONE (`VERIFIED_HOST_ONLY`; C08 `OBSERVED_BUILD` from the retained SIFT bundle, C09 `NOT_RUN`) |
+| QNX toolchain status reporting | Three recorded shapes stay distinct | `qnx_toolchain_status` previously folded `(host=1,target=0)` -- the only shape a real `qcc` cross-build can take -- into `RECORDED_ABSENT_FLAGS`, making the field constant across every bundle the collector can produce; now `RECORDED_ABSENT_FLAGS` / `RECORDED_HOST_TOOLCHAIN_FLAGS` / `RECORDED_PRESENT_FLAGS`, all three exercised in `tests/run_tests.sh` and confirmed against the pre-fix binary | DONE (`VERIFIED_HOST_ONLY`; the published C08 record shows the corrected string only after regeneration from the retained bundle) |
 
 ## Test accounting
 
-- Actually run: 156 host checks (unit-via-CLI, integration, adversarial;
+- Actually run: 166 host checks (unit-via-CLI, integration, adversarial;
   Level 3 signing/trust, Level 5 comparison, Red Team Round 1 regressions
   RT-01..RT-06 plus the RT-02 follow-up, Red Team Round 2 regressions
   (RT2-04), Level 4 host-only test-evidence checks, the timeout regression
@@ -135,9 +141,11 @@ must not be read as a live reflection of the VM until that handoff is built.
 
 ## Blockers
 
-- Level 2 now has a licensed SDP available in SIFT and real cross-builds have
-  been captured. Remaining work is the durable C08 handoff into the generator
-  and UI; target/runtime work remains separate and is not inferred.
+- Level 2 now has a licensed SDP available in SIFT, real cross-builds have
+  been captured, and the C08 handoff into the generator and UI is built. The
+  retained AArch64 bundle is not yet surfaced as its own case, and it lives in
+  the VM, not on this host. Target/runtime work (C09) remains separate and is
+  not inferred from a successful cross-build.
 
 - A contract-only QNX harness is available with `make qnx-contract`. It uses
   an explicit fake `qcc` against a temporary copy of the fixture to verify

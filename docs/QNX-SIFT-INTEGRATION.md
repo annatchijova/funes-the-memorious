@@ -122,13 +122,31 @@ captured by FUNES, not evidence that the binary ran on QNX.
 
 ## Status semantics and remaining boundary
 
-The smoke runner intentionally checks `qnx.target_present=0`. In the current
+The smoke runner intentionally checks `qnx.target_present=0`. In the
 collector/verifier vocabulary, that field is not a claim that `qcc` failed;
-it prevents a build capture from being mistaken for target execution. Because
-the verifier computes its summary from both presence flags, it reports
-`qnx_toolchain_status=RECORDED_ABSENT_FLAGS` for this bundle even though the
-manifest contains `qnx.host_present=1` and the build used real `qcc`. This is
-an existing semantic sharp edge to clarify in a future patch.
+it prevents a build capture from being mistaken for target execution.
+
+This exposed a real defect, since fixed. The verifier derived its summary as
+`(host_present && target_present) ? RECORDED_PRESENT_FLAGS :
+RECORDED_ABSENT_FLAGS`. Because the collector pins `target_present` to 0
+(RT4-02), `RECORDED_PRESENT_FLAGS` was unreachable for every bundle the
+collector can produce, and `(1,0)` -- the only shape a genuine cross-build can
+take -- collapsed into the same string as `(0,0)`. The field was therefore
+constant across all real bundles: it could not distinguish a build that used a
+real `qcc` from one made on a host with no QNX at all, which is exactly the
+question it exists to answer. The retained SIFT bundle made this visible, with
+the UI showing `recorded QNX host presence = 1` directly above
+`RECORDED_ABSENT_FLAGS`.
+
+The verifier now reports three distinct states: `RECORDED_ABSENT_FLAGS`
+`(0,0)`, `RECORDED_HOST_TOOLCHAIN_FLAGS` `(1,0)`, and `RECORDED_PRESENT_FLAGS`
+`(1,1)`, the last still reserved for a future target-recording path. All three
+are exercised in `tests/run_tests.sh` against resealed bundles, and the fix was
+confirmed against the pre-fix binary, which reports `RECORDED_ABSENT_FLAGS` for
+the `(1,0)` shape. None of the three authenticates the toolchain. The bundle
+format is unchanged, so the retained bundles remain valid as captured; the
+published C08 record will show the corrected string once it is regenerated
+from the retained bundle.
 
 An earlier case generation inside SIFT, before bundle handoff, recorded:
 

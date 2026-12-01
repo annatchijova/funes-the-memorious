@@ -25,6 +25,23 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/work"
 OUT="$TMP/cases.json"
 
+# A published C08 record can only be reproduced from the bundle that produced
+# it. Regenerating without that bundle silently downgrades C08 back to BLOCKED
+# and drops real, independently verified QNX evidence from the UI, so refuse
+# rather than quietly destroy it. Set FUNES_DROP_QNX_CASE=1 to do it on purpose.
+if [ -z "${QNX_CASE_BUNDLE:-}" ] && [ -f "$FINAL_OUT" ] &&
+   grep -q '"id": "C08"' "$FINAL_OUT" &&
+   grep -q '"recorded QNX host presence", "value": "1"' "$FINAL_OUT"; then
+    if [ "${FUNES_DROP_QNX_CASE:-0}" != "1" ]; then
+        echo "gen_cases: $FINAL_OUT already carries a real QNX build record for C08." >&2
+        echo "gen_cases: re-run with QNX_CASE_BUNDLE=<retained bundle> and" >&2
+        echo "gen_cases: QNX_CASE_TARGET_FLAGS=<validated target> to keep it," >&2
+        echo "gen_cases: or FUNES_DROP_QNX_CASE=1 to deliberately discard it." >&2
+        exit 1
+    fi
+    echo "gen_cases: FUNES_DROP_QNX_CASE=1 -- discarding the published C08 QNX record" >&2
+fi
+
 # Verify an explicitly supplied bundle before touching the published snapshot.
 if [ -n "${QNX_CASE_BUNDLE:-}" ]; then
     if ! "$VERIFY" "$QNX_CASE_BUNDLE" >"$TMP/qnx-verify.txt" 2>&1; then

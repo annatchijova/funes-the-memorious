@@ -629,6 +629,62 @@ $VERIFY "$TMP/brt4fix_qnx" >"$TMP/rt4fixqv.txt" 2>&1
 expect_exit 0 $? "RT4-02 fix: verify accepts bundle with honest QNX flags"
 grep -q "qnx_toolchain_status=RECORDED_ABSENT_FLAGS" "$TMP/rt4fixqv.txt"; ok $? "RT4-02 fix: verifier reports RECORDED_ABSENT_FLAGS without QNX SDP"
 
+echo "== qnx_toolchain_status distinguishes all three recorded shapes =="
+# The collector pins qnx.target_present to 0 (RT4-02), so a real qcc build can
+# only ever produce (host=1, target=0). These bundles are produced by editing
+# and resealing a real capture: that exercises the verifier's derivation of the
+# status string, and is never evidence that any QNX toolchain was present.
+reseal() {
+    NEWSEAL=$(sha256sum "$1/manifest.txt" | cut -d' ' -f1)
+    printf '%s  manifest.txt\n' "$NEWSEAL" >"$1/SEAL.txt"
+}
+set_qnx_flags() {
+    # set_qnx_flags BUNDLE HOST_PRESENT TARGET_PRESENT
+    sed -i "s/^qnx\.host_present=.*/qnx.host_present=$2/; s/^qnx\.target_present=.*/qnx.target_present=$3/" "$1/manifest.txt"
+    reseal "$1"
+}
+
+$FUNES capture --out "$TMP/bqnx_base" -- /bin/echo qnxstatus >"$TMP/capqnxbase.log" 2>&1
+expect_exit 0 $? "qnx status: base capture succeeds"
+
+# (0,0): no QNX recorded at all. This is the unedited capture.
+$VERIFY "$TMP/bqnx_base" >"$TMP/vqnx00.txt" 2>&1
+expect_exit 0 $? "qnx status: bundle with no QNX flags verifies"
+grep -q "qnx_toolchain_status=RECORDED_ABSENT_FLAGS" "$TMP/vqnx00.txt"
+ok $? "qnx status: (0,0) reports RECORDED_ABSENT_FLAGS"
+
+# (1,0): a real qcc cross-build, the shape the SIFT bundles have. This must not
+# collapse into the same string as (0,0); that collapse was the defect.
+cp -r "$TMP/bqnx_base" "$TMP/bqnx_host"
+set_qnx_flags "$TMP/bqnx_host" 1 0
+$VERIFY "$TMP/bqnx_host" >"$TMP/vqnx10.txt" 2>&1
+expect_exit 0 $? "qnx status: host-toolchain bundle verifies"
+grep -q "qnx_toolchain_status=RECORDED_HOST_TOOLCHAIN_FLAGS" "$TMP/vqnx10.txt"
+ok $? "qnx status: (1,0) reports RECORDED_HOST_TOOLCHAIN_FLAGS, distinct from (0,0)"
+if grep -q "qnx_toolchain_status=RECORDED_ABSENT_FLAGS" "$TMP/vqnx10.txt"; then
+    FAIL=$((FAIL + 1)); echo "FAIL: qnx status: (1,0) must not read as ABSENT"
+else PASS=$((PASS + 1)); echo "PASS: qnx status: (1,0) must not read as ABSENT"; fi
+
+# (1,1): reserved for a future bundle that records a genuine target artifact.
+cp -r "$TMP/bqnx_base" "$TMP/bqnx_both"
+set_qnx_flags "$TMP/bqnx_both" 1 1
+$VERIFY "$TMP/bqnx_both" >"$TMP/vqnx11.txt" 2>&1
+expect_exit 0 $? "qnx status: both-flags bundle verifies"
+grep -q "qnx_toolchain_status=RECORDED_PRESENT_FLAGS" "$TMP/vqnx11.txt"
+ok $? "qnx status: (1,1) reports RECORDED_PRESENT_FLAGS"
+
+# The three strings must be mutually distinct, or the field carries no signal.
+S00=$(grep "^qnx_toolchain_status=" "$TMP/vqnx00.txt")
+S10=$(grep "^qnx_toolchain_status=" "$TMP/vqnx10.txt")
+S11=$(grep "^qnx_toolchain_status=" "$TMP/vqnx11.txt")
+[ "$S00" != "$S10" ] && [ "$S10" != "$S11" ] && [ "$S00" != "$S11" ]
+ok $? "qnx status: all three recorded shapes produce distinct values"
+
+# The JSON surface must agree with the human surface.
+$VERIFY --json "$TMP/bqnx_host" >"$TMP/vqnx10.json" 2>&1
+grep -q '"qnx_toolchain_status":"RECORDED_HOST_TOOLCHAIN_FLAGS"' "$TMP/vqnx10.json"
+ok $? "qnx status: --json reports the host-toolchain value too"
+
 echo ""
 echo "RESULT: pass=$PASS fail=$FAIL (host-only suite)"
 [ "$FAIL" -eq 0 ]

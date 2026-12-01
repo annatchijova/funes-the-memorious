@@ -863,7 +863,17 @@ int main(int argc, char **argv) {
     free(test_names);
     int qh = strcmp(get_val("qnx.host_present"), "1") == 0;
     int qt2 = strcmp(get_val("qnx.target_present"), "1") == 0;
-    const char *qnxf = (qh && qt2) ? "RECORDED_PRESENT_FLAGS" : "RECORDED_ABSENT_FLAGS";
+    /* Three states, not two. The collector pins qnx.target_present to 0 until
+     * a genuine QNX target artifact is recorded (RT4-02), so (1,0) is the only
+     * shape a real qcc cross-build can currently take. Folding (1,0) into the
+     * same string as (0,0) made this field constant across every bundle the
+     * collector can produce -- it could not distinguish a build that used a
+     * real qcc from one made on a host with no QNX at all, which is precisely
+     * the question the field exists to answer. None of these three values
+     * authenticates the toolchain: they report what the manifest records. */
+    const char *qnxf = (qh && qt2) ? "RECORDED_PRESENT_FLAGS"
+                     : qh          ? "RECORDED_HOST_TOOLCHAIN_FLAGS"
+                                   : "RECORDED_ABSENT_FLAGS";
     /* --- Signature phase (Level 3). Exactly what is signed: the bytes
      * "FUNES-SIGN-1\n" + manifest sha256 hex + "\n". The manifest in turn
      * binds every blob digest; signatures/ itself is not signed. --- */
