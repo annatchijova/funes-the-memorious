@@ -14,9 +14,9 @@ Live status summary:
 |---|---|---|
 | 0 | Foundations and Invariants | DONE |
 | 1 | Real Host Capture and Independent Verification | DONE (VERIFIED_HOST_ONLY) |
-| 2 | Genuine QNX SDP 8.0 Build Integration | PARTIAL (real SIFT builds captured; durable handoff pending) |
+| 2 | Genuine QNX SDP 8.0 Build Integration | PARTIAL (real SIFT builds captured; C08 handoff complete, snapshot needs regeneration) |
 | 3 | Authenticated Provenance and Trust Policies | DONE (VERIFIED_HOST_ONLY) |
-| 4 | Test Evidence and QNX Runtime | PARTIAL (host slice DONE, VERIFIED_HOST_ONLY; QEMU/QNX runtime NOT_RUN, blocked by Level 2) |
+| 4 | Test Evidence and QNX Runtime | PARTIAL (host slice DONE, VERIFIED_HOST_ONLY; QEMU/QNX runtime NOT_RUN) |
 | 5 | Forensic Comparison and Audit UX | DONE (VERIFIED_HOST_ONLY) |
 | 6 | Security, Performance, Portability and Release | DONE (fuzzing, resource budgets, timeout/schema regressions, lint/secret-scan CI, packaged release + limitation matrix; see Level 6 closure note for one honest caveat) |
 
@@ -220,7 +220,9 @@ the execution taxonomy; host-only path remains separately labeled.
 licensed SDP was installed and observed inside the isolated SIFT Ubuntu VM.
 FUNES captured and independently verified real QNX cross-builds for x86-64 and
 AArch64 with explicit target flags. The durable C08 handoff into the case
-generator/UI is still pending, and no target execution is claimed. See
+generator/UI exists, but its saved verifier status predates the current
+verifier correction and needs regeneration from the retained bundle. No target
+execution is claimed. See
 [`docs/QNX-SIFT-INTEGRATION.md`](QNX-SIFT-INTEGRATION.md).
 
 **Non-goals.** Running code on QNX hardware or QEMU (Level 4); supporting
@@ -326,7 +328,8 @@ one deliberately failing test whose evidence is preserved and verified.
 
 **Status: PARTIAL.** Host-only slice is `DONE (VERIFIED_HOST_ONLY)`; a real
 QNX cross-build was captured in SIFT, while target/QEMU execution remains
-`NOT_RUN` and the durable C08 handoff is pending. Evidence
+`NOT_RUN`. The C08 handoff exists; its saved verifier status needs
+regeneration from the retained bundle. Evidence
 for the host slice: `make test` reports `pass=166 fail=0` (see
 `docs/STATUS.md`), covering: every test record now carries a required
 `test.<n>.runtime` token (`host`, always, in this round — there is no real

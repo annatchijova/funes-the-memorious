@@ -72,7 +72,7 @@ stronger compliance is claimed for them.
 | `claim-provenance-discipline` | `docs/QNX-SIFT-INTEGRATION.md` preserves the VM, commit, commands, bundle digest, artifact digest, epistemic boundary, and falsifier instead of promoting a cross-build into a runtime claim. |
 | `decision-record-discipline` | The SIFT document records the failed package-cache installation path, the recovery decision, accepted limitations, and explicit revisit triggers for C08/C09. |
 | `surgical-patcher` | Existing README, setup, roadmap, status, test-case, and skill records were changed through anchored patches with backups and `git diff --check`. |
-| `honest-degradation` | Host `BLOCKED`, VM build-captured, C08 handoff-pending, and C09 `NOT_RUN` remain distinct states; no QNX execution is inferred from a successful cross-build. |
+| `honest-degradation` | At this earlier SIFT stage, host `BLOCKED`, VM build-captured, C08 handoff-pending, and C09 `NOT_RUN` were distinct states; no QNX execution was inferred from a cross-build. The later C08 handoff is recorded below. |
 
 ## Red-team round and remediation pass
 
@@ -85,3 +85,12 @@ stronger compliance is claimed for them.
 | `pipeline-trust` | The generator and QNX smoke runner now fail closed at subprocess boundaries and retain failure evidence instead of publishing or discarding it. |
 | `falsifiable-testing` | Regression tests were added for the exact hostile inputs that previously passed; the pre-fix behavior was reproduced before implementation. |
 | `git-discipline` | No history rewriting or force operations were used; final state was checked with `git status`, `git log`, and branch inspection. |
+
+## December 2026 evidence-status reconciliation
+
+| Skill | Observable application |
+|---|---|
+| `abductive-engineering` | Compared the stale host-wide `BLOCKED` claim with the SIFT build record, then checked the saved C08 output against the current verifier behavior. |
+| `audit-before-patch` | Confirmed each stale status anchor in the live README, roadmap, status record, and historical translation before editing. |
+| `honest-degradation` | Kept historical cross-builds, current-host SDK absence, stale C08 presentation, and unrun QNX target execution distinct. |
+| `git-discipline` | Tagged the pre-session state and checked the working tree before reporting the documentation changes. |

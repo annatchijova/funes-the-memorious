@@ -1,4 +1,4 @@
-English · [Español](README_ES.md) · [Showcase](showcase/index.html) · [Minimal evidence UI](showcase/minimal/dist/index.html) · [QNX/SIFT integration](docs/QNX-SIFT-INTEGRATION.md) · [Red-team round](docs/RED-TEAM-ROUND-2026-11.md) · [Technical README](docs/architecture/ARCHITECTURE.md)
+English · [Español (historical translation)](README_ES.md) · [Showcase](showcase/index.html) · [Minimal evidence UI](showcase/minimal/dist/index.html) · [QNX/SIFT integration](docs/QNX-SIFT-INTEGRATION.md) · [Red-team round](docs/RED-TEAM-ROUND-2026-11.md) · [Technical README](docs/architecture/ARCHITECTURE.md)
 
 # FUNES THE MEMORIOUS
 
@@ -61,8 +61,10 @@ property to inspect.
 
 **Current status:** Levels 0, 1, 3, 5, and 6 are implemented and tested on
 the Linux host (`VERIFIED_HOST_ONLY`, 166-check suite; see
-[docs/STATUS.md](docs/STATUS.md)). QNX integration (Level 2) is `BLOCKED`:
-no QNX SDP is installed on the development host, and no QNX result is claimed.
+[docs/STATUS.md](docs/STATUS.md)). QNX build integration (Level 2) is `PARTIAL`:
+the development host lacks the SDP, while the SIFT VM captured real QNX x86-64
+and AArch64 cross-builds at recorded source revisions. QNX target execution is
+`NOT_RUN`.
 
 The provisional real-first demonstration plan is in
 [docs/TEST-CASES.md](docs/TEST-CASES.md). It defines the cases, evidence chain,
@@ -135,7 +137,7 @@ Deep design — canonical serialization, hashing rules, trust boundaries, threat
 | Repository foundations | This README, [docs/ROADMAP.md](docs/ROADMAP.md), [docs/engineering/SKILLS-APPLIED.md](docs/engineering/SKILLS-APPLIED.md), `.gitignore`, `LICENSE` | The project's scope, invariants, and level plan are written down and reviewable. |
 | Language decision | Owner directive: C, recorded with alternatives and revisit triggers in [docs/architecture/ADR-001-LANGUAGE-AND-TARGETS.md](docs/architecture/ADR-001-LANGUAGE-AND-TARGETS.md) | The stack is chosen and the bundle format is language-neutral, so the decision stays reversible. |
 | Collector / verifier / bundle | `make` builds `bin/funes` and `bin/funes-verify` in C; `make test` runs the 166-check host suite; [docs/STATUS.md](docs/STATUS.md) records observed outcomes | Host build/test capture, sealing, tamper detection, signing/trust reporting, test evidence, and independent verification work on Linux. Nothing about QNX execution follows from this. |
-| QNX integration | Fixture source and setup procedure exist ([docs/QNX-SETUP.md](docs/QNX-SETUP.md)); `funes doctor` reports `NOT_FOUND` on this host | No QNX execution claim can be made. Status: `BLOCKED` / `NOT_RUN`. |
+| QNX integration | Real x86-64 and AArch64 SDP cross-builds were captured in SIFT ([docs/QNX-SIFT-INTEGRATION.md](docs/QNX-SIFT-INTEGRATION.md)); `funes doctor` reports `NOT_FOUND` on this host | Historical target builds are recorded; QNX target execution remains `NOT_RUN`. The published C08 verifier snapshot needs regeneration. |
 
 Live status is maintained in [docs/ROADMAP.md](docs/ROADMAP.md) and, from Level 1 onward, in `docs/STATUS.md` generated from real runs. This README will be updated in the same commit as any status change, never ahead of it.
 
@@ -147,7 +149,7 @@ Full entry/exit criteria, deliverables, threats, and tests per level: [docs/ROAD
 |---|---|---|
 | 0 | Foundations and invariants | DONE |
 | 1 | Real host capture and independent verification | DONE (`VERIFIED_HOST_ONLY`) |
-| 2 | Genuine QNX SDP 8.0 build integration | BLOCKED — QNX SDP 8.0 not installed on the dev host |
+| 2 | Genuine QNX SDP 8.0 build integration | PARTIAL (real SIFT cross-builds captured; C08 snapshot needs regeneration) |
 | 3 | Authenticated provenance and trust policies | DONE (`VERIFIED_HOST_ONLY`) |
 | 4 | Test evidence and QNX runtime | PARTIAL (host slice DONE, `VERIFIED_HOST_ONLY`; QEMU/QNX runtime `NOT_RUN`) |
 | 5 | Forensic Comparison and Audit UX | DONE (`VERIFIED_HOST_ONLY`) |
@@ -300,8 +302,8 @@ Scoped to what is true today:
 | Artifact / log mutation | Non-zero verification failure with specific diagnostic | DONE (`VERIFIED_HOST_ONLY`) |
 | Missing evidence | Exact diagnostic, fail closed | DONE (`VERIFIED_HOST_ONLY`) |
 | Unknown signer | Reported untrusted, never authenticated | DONE (`VERIFIED_HOST_ONLY`): exits 8/9, `SIGNER_UNTRUSTED` |
-| QNX `qcc` detection | Real tool and environment output | BLOCKED — SDP absent |
-| QNX 8 target compilation | Real `qcc` log and target binary | BLOCKED — SDP absent |
+| QNX `qcc` detection | Real tool and environment output | DONE in SIFT; `NOT_FOUND` on this host |
+| QNX 8 target compilation | Real `qcc` log and target binary | PARTIAL — x86-64 and AArch64 SIFT builds captured at earlier source revisions |
 | QNX QEMU runtime | Real target execution output | NOT_RUN |
 
 What successful verification will **not** mean, at any level: that the software is safe, that the original host was honest, that tests were adequate, or that a build is reproducible. Those boundaries are part of the design, stated here by narrowing the claims above — the exhaustive account lives in the threat model.

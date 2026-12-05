@@ -14,6 +14,8 @@ El nombre viene del personaje de Borges que no olvida nada. Esta herramienta int
 
 > Esta es una adaptacion al español del [README principal en ingles](README.md). Ante cualquier diferencia, prevalece aquella.
 
+> **Status notice (2026-12-05):** This translation is historical. Its implementation counts and QNX status are outdated. Use the English [README](README.md), [status](docs/STATUS.md), and [QNX/SIFT integration record](docs/QNX-SIFT-INTEGRATION.md) for current evidence.
+
 ---
 
 ## El problema
