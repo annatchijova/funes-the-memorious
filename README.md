@@ -137,7 +137,7 @@ Deep design — canonical serialization, hashing rules, trust boundaries, threat
 | Repository foundations | This README, [docs/ROADMAP.md](docs/ROADMAP.md), [docs/engineering/SKILLS-APPLIED.md](docs/engineering/SKILLS-APPLIED.md), `.gitignore`, `LICENSE` | The project's scope, invariants, and level plan are written down and reviewable. |
 | Language decision | Owner directive: C, recorded with alternatives and revisit triggers in [docs/architecture/ADR-001-LANGUAGE-AND-TARGETS.md](docs/architecture/ADR-001-LANGUAGE-AND-TARGETS.md) | The stack is chosen and the bundle format is language-neutral, so the decision stays reversible. |
 | Collector / verifier / bundle | `make` builds `bin/funes` and `bin/funes-verify` in C; `make test` runs the 166-check host suite; [docs/STATUS.md](docs/STATUS.md) records observed outcomes | Host build/test capture, sealing, tamper detection, signing/trust reporting, test evidence, and independent verification work on Linux. Nothing about QNX execution follows from this. |
-| QNX integration | Real x86-64 and AArch64 SDP cross-builds were captured in SIFT ([docs/QNX-SIFT-INTEGRATION.md](docs/QNX-SIFT-INTEGRATION.md)); `funes doctor` reports `NOT_FOUND` on this host | Historical target builds are recorded; QNX target execution remains `NOT_RUN`. The published C08 verifier snapshot needs regeneration. |
+| QNX integration | Real x86-64 and AArch64 SDP cross-builds were captured in SIFT ([docs/QNX-SIFT-INTEGRATION.md](docs/QNX-SIFT-INTEGRATION.md)); `funes doctor` reports `NOT_FOUND` on this host | Historical target builds are recorded, and the published C08 case was regenerated from the retained bundle with the corrected verifier; QNX target execution remains `NOT_RUN`. |
 
 Live status is maintained in [docs/ROADMAP.md](docs/ROADMAP.md) and, from Level 1 onward, in `docs/STATUS.md` generated from real runs. This README will be updated in the same commit as any status change, never ahead of it.
 
@@ -149,7 +149,7 @@ Full entry/exit criteria, deliverables, threats, and tests per level: [docs/ROAD
 |---|---|---|
 | 0 | Foundations and invariants | DONE |
 | 1 | Real host capture and independent verification | DONE (`VERIFIED_HOST_ONLY`) |
-| 2 | Genuine QNX SDP 8.0 build integration | PARTIAL (real SIFT cross-builds captured; C08 snapshot needs regeneration) |
+| 2 | Genuine QNX SDP 8.0 build integration | PARTIAL (real SIFT cross-builds captured; C08 snapshot regenerated and current) |
 | 3 | Authenticated provenance and trust policies | DONE (`VERIFIED_HOST_ONLY`) |
 | 4 | Test evidence and QNX runtime | PARTIAL (host slice DONE, `VERIFIED_HOST_ONLY`; QEMU/QNX runtime `NOT_RUN`) |
 | 5 | Forensic Comparison and Audit UX | DONE (`VERIFIED_HOST_ONLY`) |
