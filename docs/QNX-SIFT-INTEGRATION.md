@@ -144,9 +144,11 @@ The verifier now reports three distinct states: `RECORDED_ABSENT_FLAGS`
 are exercised in `tests/run_tests.sh` against resealed bundles, and the fix was
 confirmed against the pre-fix binary, which reports `RECORDED_ABSENT_FLAGS` for
 the `(1,0)` shape. None of the three authenticates the toolchain. The bundle
-format is unchanged, so the retained bundles remain valid as captured; the
-published C08 record will show the corrected string once it is regenerated
-from the retained bundle.
+format is unchanged, so the retained bundles remain valid as captured. The
+published C08 record was regenerated on 2026-12-07 from the retained x86-64
+bundle at `/home/sansforensics/funes-evidence/qnx-redteam-f922d55` and now
+shows `RECORDED_HOST_TOOLCHAIN_FLAGS`, independently reverified before
+regeneration.
 
 An earlier case generation inside SIFT, before bundle handoff, recorded:
 

@@ -1,14 +1,14 @@
 {
   "schema": "funes-evidence-cases/1",
-  "generatedAtUtc": "2026-11-30T13:23:43Z",
+  "generatedAtUtc": "2026-12-07T21:43:25Z",
   "generatedBy": "scripts/gen_cases.sh",
   "provenance": {
     "hostKernel": "Linux 6.14.0-37-generic x86_64",
     "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
-    "sourceCommit": "c84aaae826812824db6d668b42a91c588774e938",
-    "sourceDirty": true,
+    "sourceCommit": "5e6e562b885d0a7aa6cebaa07196357feb751f68",
+    "sourceDirty": false,
     "collectorSha256": "7d690462b60556e7992089e96059a50c33ba0420505fc2b08adb8e3984a862f6",
-    "verifierSha256": "38dde071c83855ad1191b40a88f26f1850a0522151e5dd1f370a4e136cb06681",
+    "verifierSha256": "ff1c19c62e8e34d9865f3c89ac7cae9ab329b02ee54c2f33f126fbe871f61f9c",
     "qnxToolchainStatus": "NOT_FOUND"
   },
   "verifierLimitations": "integrity is not authenticity; authenticity would not prove execution; validity does not certify software safety",
@@ -107,7 +107,7 @@
       "command": "funes capture --out $WORK/b04 --timeout-sec 1 -- sleep 30",
       "observed": [
         { "label": "wall-clock seconds for the whole capture", "value": "2" },
-        { "label": "recorded elapsed_ms", "value": "1201" },
+        { "label": "recorded elapsed_ms", "value": "1202" },
         { "label": "signaled", "value": "1" },
         { "label": "signal", "value": "9" },
         { "label": "collector exit status", "value": "137" }
@@ -239,7 +239,7 @@
           "signer_trust_status=NOT_APPLICABLE",
           "artifact_status=ALL_PRESENT",
           "test_observation_status=NO_TEST_RECORD",
-          "qnx_toolchain_status=RECORDED_ABSENT_FLAGS"
+          "qnx_toolchain_status=RECORDED_HOST_TOOLCHAIN_FLAGS"
         ]
       },
       "proves": "The supplied build record and artifact bytes are internally consistent.",
