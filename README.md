@@ -1,4 +1,4 @@
-English · [Español (historical translation)](README_ES.md) · [Showcase](showcase/index.html) · [Minimal evidence UI](showcase/minimal/dist/index.html) · [QNX/SIFT integration](docs/QNX-SIFT-INTEGRATION.md) · [Red-team round](docs/RED-TEAM-ROUND-2026-11.md) · [Technical README](docs/architecture/ARCHITECTURE.md)
+English · [Español (historical translation)](README_ES.md) · [Live demo](https://funes-the-memorious-showcase.vercel.app) · [Showcase](showcase/index.html) · [Minimal evidence UI](showcase/minimal/dist/index.html) · [QNX/SIFT integration](docs/QNX-SIFT-INTEGRATION.md) · [Red-team round](docs/RED-TEAM-ROUND-2026-11.md) · [Technical README](docs/architecture/ARCHITECTURE.md)
 
 # FUNES THE MEMORIOUS
 
