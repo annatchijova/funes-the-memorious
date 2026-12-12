@@ -14,7 +14,7 @@ El nombre viene del personaje de Borges que no olvida nada. Esta herramienta int
 
 > Esta es una adaptacion al español del [README principal en ingles](README.md). Ante cualquier diferencia, prevalece aquella.
 
-> **Status notice (2026-12-05):** This translation is historical. Its implementation counts and QNX status are outdated. Use the English [README](README.md), [status](docs/STATUS.md), and [QNX/SIFT integration record](docs/QNX-SIFT-INTEGRATION.md) for current evidence.
+> Para seguir la evolución del proyecto, consultá el [estado de implementación](docs/STATUS.md) y el [registro de integración con QNX](docs/QNX-SIFT-INTEGRATION.md).
 
 ---
 
@@ -28,20 +28,22 @@ Cuando esas preguntas no se pueden responder desde los artefactos, la confianza 
 
 Funes es un par de programas con un contrato deliberadamente acotado:
 
-1. **Un colector en el host** (`funes`, planificado) corre en Linux. Ejecuta comandos de build y de prueba bajo observacion, registra codigos de salida y salida acotada, calcula hashes del codigo fuente y de los artefactos de salida, y sella el resultado en un paquete de evidencia versionado.
-2. **Un verificador independiente** (`funes-verify`, planificado) corre sin conexion, en modo de solo lectura y sin depender de la logica interna del colector. Vuelve a comprobar la estructura y los hashes del paquete e informa exactamente que se sostiene y que no.
+1. **Un colector en el host** (`funes`) corre en Linux. Ejecuta comandos de build y de prueba bajo observacion, registra codigos de salida y salida acotada, calcula hashes del codigo fuente y de los artefactos de salida, y sella el resultado en un paquete de evidencia versionado.
+2. **Un verificador independiente** (`funes-verify`) corre sin conexion, en modo de solo lectura y sin depender de la logica interna del colector. Vuelve a comprobar la estructura y los hashes del paquete e informa exactamente que se sostiene y que no.
 
 Entre ambos hay un formato publico de paquete que otro ingeniero puede verificar sin usar Funes. El formato — no el colector — es el contrato compartido.
 
 ## Estado actual
 
-Los Niveles 0, 1, 3, 5 y 6 estan implementados y probados en el host Linux (`make`, `make test` con 127 verificaciones; ver [docs/STATUS.md](docs/STATUS.md)). El Nivel 4 esta completo en su parte host-only. El Nivel 2 (QNX) sigue `BLOCKED` porque no hay SDP instalado y no se afirma ningun resultado QNX. El estado vivo se mantiene en [docs/ROADMAP.md](docs/ROADMAP.md).
+Los niveles 0, 1, 3, 5 y 6 están implementados y probados en Linux. En SIFT, Funes registró compilaciones para QNX 8 en x86-64 y AArch64. La ejecución del binario en QNX sigue pendiente.
+
+El 11 de diciembre de 2026 repetimos la compilación x86-64 desde un clon limpio. El verificador aceptó el paquete original (código 0), detectó el cambio de un byte en una copia del ejecutable (código 3) y volvió a aceptar el original. La [ficha técnica](docs/architecture/ARCHITECTURE.md#qnx-cross-build-integrity-check) identifica la revisión, el compilador y el manifiesto.
 
 | Nivel | Nombre | Estado |
 |---|---|---|
 | 0 | Fundaciones e invariantes | DONE |
 | 1 | Captura real en host y verificacion independiente | DONE (VERIFIED_HOST_ONLY) |
-| 2 | Integracion genuina con QNX SDP 8.0 | BLOCKED — SDP no instalado en el host de desarrollo |
+| 2 | Integracion genuina con QNX SDP 8.0 | PARTIAL — compilaciones x86-64 y AArch64 verificadas en SIFT |
 | 3 | Procedencia autenticada y politicas de confianza | DONE (VERIFIED_HOST_ONLY) |
 | 4 | Evidencia de pruebas y runtime QNX | PARTIAL (host slice DONE, `VERIFIED_HOST_ONLY`; QEMU/QNX runtime `NOT_RUN`) |
 | 5 | Comparacion forense y experiencia de auditoria | DONE (VERIFIED_HOST_ONLY) |

@@ -1,4 +1,4 @@
-English · [Español (historical translation)](README_ES.md) · [Live demo](https://funes-the-memorious-showcase.vercel.app) · [Showcase](showcase/index.html) · [Minimal evidence UI](showcase/minimal/dist/index.html) · [QNX/SIFT integration](docs/QNX-SIFT-INTEGRATION.md) · [Red-team round](docs/RED-TEAM-ROUND-2026-11.md) · [Technical README](docs/architecture/ARCHITECTURE.md)
+English · [Español](README_ES.md) · [Live demo](https://funes-the-memorious-showcase.vercel.app) · [Showcase](showcase/index.html) · [Minimal evidence UI](showcase/minimal/dist/index.html) · [QNX/SIFT integration](docs/QNX-SIFT-INTEGRATION.md) · [Red-team round](docs/RED-TEAM-ROUND-2026-11.md) · [Technical README](docs/architecture/ARCHITECTURE.md)
 
 # FUNES THE MEMORIOUS
 
@@ -65,6 +65,11 @@ the Linux host (`VERIFIED_HOST_ONLY`, 166-check suite; see
 the development host lacks the SDP, while the SIFT VM captured real QNX x86-64
 and AArch64 cross-builds at recorded source revisions. QNX target execution is
 `NOT_RUN`.
+
+On December 11, 2026, a fresh checkout in SIFT built the QNX x86-64 example.
+The independent verifier accepted the original bundle (exit 0), detected a
+one-byte change in a copy of the executable (exit 3), and accepted the original
+again. See the [technical validation record](docs/architecture/ARCHITECTURE.md#qnx-cross-build-integrity-check).
 
 The provisional real-first demonstration plan is in
 [docs/TEST-CASES.md](docs/TEST-CASES.md). It defines the cases, evidence chain,

@@ -1,11 +1,26 @@
 # Technical README — Architecture
 
-Status: Levels 0-1 implemented on the Linux host; QNX parts remain design
-until Level 2. Implemented state is tracked in `docs/ROADMAP.md` and
-`docs/STATUS.md`; where this document and observed status disagree, the
-observed status wins.
+The collector and verifier run on Linux. SIFT has captured QNX 8 cross-builds
+for x86-64 and AArch64. See the [implementation status](../STATUS.md) and
+[QNX integration record](../QNX-SIFT-INTEGRATION.md).
 
-Language of this document: English.
+## QNX cross-build integrity check
+
+On December 11, 2026, a fresh checkout of Funes at commit
+`534f6b8e2f8f7b35d95d5e129ea76877479b0ca1` ran
+`make qnx-smoke QNX_TARGET_FLAGS=-Vgcc_ntox86_64` in SIFT with QNX SDP 8
+and the qcc 12.2.0 compiler configuration. The output was an x86-64 ELF
+executable with interpreter `/usr/lib/ldqnx-64.so.2`. The original manifest
+SHA-256 was `e6d04d9ba7143672c2abcb9d6728d3ba546ce8a33e305462d70b9934ebbe167e`.
+
+| Input to the independent verifier | Result | Exit code |
+|---|---|---|
+| Original bundle | `INTEGRITY_VALID`, `ALL_PRESENT` | 0 |
+| Copy with the first byte of the executable changed | `INTEGRITY_INVALID`, `DIGEST_MISMATCH` (artifact) | 3 |
+| Original bundle checked again | `INTEGRITY_VALID`, `ALL_PRESENT` | 0 |
+
+The bundle recorded `NO_TEST_RECORD`. It establishes cross-build and integrity
+evidence. Running the executable on a QNX target remains a separate check.
 
 ## System in one paragraph
 
