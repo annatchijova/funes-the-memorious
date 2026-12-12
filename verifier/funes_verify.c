@@ -116,8 +116,54 @@ static bool parse_u64(const char *s, unsigned long long *out) {
 
 static void json_string(const char *s);
 
-static void report_and_exit(const char *integrity, const char *art,
-                            const char *testobs, const char *qnxf) {
+static int hex_decode(const char *hex, uint8_t *out, size_t want);
+
+/* Report every manifest reference to the failed blob, including shared blobs.
+ * Printable ASCII paths are safe in line-oriented output. Other byte strings
+ * retain their exact manifest encoding. */
+static void report_artifact_refs(const char *digest, const char (*digests)[65],
+                                 size_t count) {
+    size_t matches = 0;
+    for (size_t i = 0; i < count; i++) {
+        if (strcmp(digest, digests[i]) != 0) continue;
+        char key[64];
+        snprintf(key, sizeof(key), "artifact.%zu.name.hex", i);
+        const char *hex = get_val(key);
+        size_t len = strlen(hex) / 2;
+        uint8_t name[MAX_LINE / 2 + 1];
+        bool printable = hex_decode(hex, name, len) == 0;
+        for (size_t j = 0; printable && j < len; j++)
+            printable = name[j] >= 0x20 && name[j] <= 0x7e;
+        name[len] = 0;
+        if (g_json) {
+            fputs(matches ? "," : ",\"artifact_references\":[", stdout);
+            printf("{\"index\":%zu", i);
+            if (printable) {
+                fputs(",\"name\":", stdout);
+                json_string((const char *)name);
+            }
+            fputs(",\"manifest_key\":", stdout);
+            json_string(key);
+            if (!printable && strspn(hex, "0123456789abcdef") == strlen(hex)) {
+                fputs(",\"name_hex\":", stdout);
+                json_string(hex);
+            }
+            putchar('}');
+        } else if (printable) {
+            printf("artifact.%zu.name=%s\n", i, name);
+        } else if (strspn(hex, "0123456789abcdef") == strlen(hex)) {
+            printf("%s=%s\n", key, hex);
+        } else {
+            printf("artifact_reference=%s\n", key);
+        }
+        matches++;
+    }
+    if (g_json && matches) putchar(']');
+}
+
+static void report_result(const char *integrity, const char *art, const char *testobs,
+                          const char *qnxf, const char *digest,
+                          const char (*digests)[65], size_t count) {
     if (g_json) {
         fputs("{\"integrity_status\":", stdout); json_string(integrity);
         fputs(",\"signature_status\":", stdout); json_string(g_sig);
@@ -128,6 +174,7 @@ static void report_and_exit(const char *integrity, const char *art,
         fputs(",\"qnx_toolchain_status\":", stdout); json_string(qnxf);
         fputs(",\"error_code\":", stdout); json_string(g_code);
         fputs(",\"detail\":", stdout); json_string(g_detail);
+        report_artifact_refs(digest, digests, count);
         fputs(",\"limitations\":\"integrity is not authenticity; a valid signature "
               "proves control of a key, not that an execution occurred; validity "
               "does not certify software safety\"}\n", stdout);
@@ -141,9 +188,15 @@ static void report_and_exit(const char *integrity, const char *art,
         printf("qnx_toolchain_status=%s\n", qnxf);
         if (g_code[0]) printf("error_code=%s\n", g_code);
         if (g_detail[0]) printf("detail=%s\n", g_detail);
+        report_artifact_refs(digest, digests, count);
         printf("limitations=integrity is not authenticity; authenticity would not prove execution; validity does not certify software safety\n");
     }
     exit(g_exit);
+}
+
+static void report_and_exit(const char *integrity, const char *art,
+                            const char *testobs, const char *qnxf) {
+    report_result(integrity, art, testobs, qnxf, NULL, NULL, 0);
 }
 
 #define FAIL(code, ex, ...) do { \
@@ -651,7 +704,7 @@ int main(int argc, char **argv) {
         if (lstat(bp, &bst) != 0) {
             g_code = "MISSING_ARTIFACT"; g_exit = 4;
             snprintf(g_detail, sizeof(g_detail), "missing blob %s role %s", digest, role);
-            report_and_exit("INTEGRITY_INVALID", "MISSING", "NOT_CHECKED", "NOT_CHECKED");
+            report_result("INTEGRITY_INVALID", "MISSING", "NOT_CHECKED", "NOT_CHECKED", digest, art_digests, nart);
         }
         if (S_ISLNK(bst.st_mode)) FAIL("BUNDLE_INVALID", 2, "blob %s is a symlink", digest);
         if (!S_ISREG(bst.st_mode)) FAIL("BUNDLE_INVALID", 2, "blob %s is not a regular file", digest);
@@ -659,7 +712,7 @@ int main(int argc, char **argv) {
         if ((unsigned long long)bst.st_size != sz) {
             g_code = "DIGEST_MISMATCH"; g_exit = 3;
             snprintf(g_detail, sizeof(g_detail), "blob %s size %lld does not match recorded %llu", digest, (long long)bst.st_size, sz);
-            report_and_exit("INTEGRITY_INVALID", "DIGEST_MISMATCH", "NOT_CHECKED", "NOT_CHECKED");
+            report_result("INTEGRITY_INVALID", "DIGEST_MISMATCH", "NOT_CHECKED", "NOT_CHECKED", digest, art_digests, nart);
         }
         char fh[65];
         unsigned long long fsz = 0;
@@ -667,12 +720,12 @@ int main(int argc, char **argv) {
         if (fsz != sz) {
             g_code = "DIGEST_MISMATCH"; g_exit = 3;
             snprintf(g_detail, sizeof(g_detail), "blob %s size %llu does not match recorded %llu", digest, fsz, sz);
-            report_and_exit("INTEGRITY_INVALID", "DIGEST_MISMATCH", "NOT_CHECKED", "NOT_CHECKED");
+            report_result("INTEGRITY_INVALID", "DIGEST_MISMATCH", "NOT_CHECKED", "NOT_CHECKED", digest, art_digests, nart);
         }
         if (strcmp(fh, digest) != 0) {
             g_code = "DIGEST_MISMATCH"; g_exit = 3;
             snprintf(g_detail, sizeof(g_detail), "blob bytes hash to %s, expected %s role %s", fh, digest, role);
-            report_and_exit("INTEGRITY_INVALID", "DIGEST_MISMATCH", "NOT_CHECKED", "NOT_CHECKED");
+            report_result("INTEGRITY_INVALID", "DIGEST_MISMATCH", "NOT_CHECKED", "NOT_CHECKED", digest, art_digests, nart);
         }
         (void)nblobs;
     }

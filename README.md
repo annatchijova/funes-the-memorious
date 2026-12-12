@@ -55,12 +55,13 @@ $ funes-verify --json BUNDLE
 (`capture` and `add-test` seal the bundle as their final step; there is no
 separate seal command.) A successful run ends with a bundle directory.
 Changing one byte in a recorded artifact and re-running `funes-verify` ends
-with exit 3 and a diagnostic naming the exact artifact and digest that
-diverged. That mutation exercise — not a green checkmark — is the core
-property to inspect.
+with exit 3. For a same-size edit, the diagnostic includes both digests and
+identifies each recorded artifact referencing the changed blob. Printable ASCII
+paths appear directly. Other filename bytes are shown in hexadecimal. Follow the [QNX 8 cross-build codelab](docs/QNX-CODELAB.md) to repeat
+the check on a copy and verify the original again.
 
 **Current status:** Levels 0, 1, 3, 5, and 6 are implemented and tested on
-the Linux host (`VERIFIED_HOST_ONLY`, 166-check suite; see
+the Linux host (`VERIFIED_HOST_ONLY`, 170-check suite; see
 [docs/STATUS.md](docs/STATUS.md)). QNX build integration (Level 2) is `PARTIAL`:
 the development host lacks the SDP, while the SIFT VM captured real QNX x86-64
 and AArch64 cross-builds at recorded source revisions. QNX target execution is
@@ -141,7 +142,7 @@ Deep design — canonical serialization, hashing rules, trust boundaries, threat
 |---|---|---|
 | Repository foundations | This README, [docs/ROADMAP.md](docs/ROADMAP.md), [docs/engineering/SKILLS-APPLIED.md](docs/engineering/SKILLS-APPLIED.md), `.gitignore`, `LICENSE` | The project's scope, invariants, and level plan are written down and reviewable. |
 | Language decision | Owner directive: C, recorded with alternatives and revisit triggers in [docs/architecture/ADR-001-LANGUAGE-AND-TARGETS.md](docs/architecture/ADR-001-LANGUAGE-AND-TARGETS.md) | The stack is chosen and the bundle format is language-neutral, so the decision stays reversible. |
-| Collector / verifier / bundle | `make` builds `bin/funes` and `bin/funes-verify` in C; `make test` runs the 166-check host suite; [docs/STATUS.md](docs/STATUS.md) records observed outcomes | Host build/test capture, sealing, tamper detection, signing/trust reporting, test evidence, and independent verification work on Linux. Nothing about QNX execution follows from this. |
+| Collector / verifier / bundle | `make` builds `bin/funes` and `bin/funes-verify` in C; `make test` runs the 170-check host suite; [docs/STATUS.md](docs/STATUS.md) records observed outcomes | Host build/test capture, sealing, tamper detection, signing/trust reporting, test evidence, and independent verification work on Linux. Nothing about QNX execution follows from this. |
 | QNX integration | Real x86-64 and AArch64 SDP cross-builds were captured in SIFT ([docs/QNX-SIFT-INTEGRATION.md](docs/QNX-SIFT-INTEGRATION.md)); `funes doctor` reports `NOT_FOUND` on this host | Historical target builds are recorded, and the published C08 case was regenerated from the retained bundle with the corrected verifier; QNX target execution remains `NOT_RUN`. |
 
 Live status is maintained in [docs/ROADMAP.md](docs/ROADMAP.md) and, from Level 1 onward, in `docs/STATUS.md` generated from real runs. This README will be updated in the same commit as any status change, never ahead of it.
@@ -287,7 +288,7 @@ funes-the-memorious/
 
 ```bash
 make            # build bin/funes and bin/funes-verify (-Wall -Wextra -Werror)
-make test       # 166-check host suite: integration + adversarial cases
+make test       # 170-check host suite: integration + adversarial cases
 make qnx-contract # contract-only fake-qcc harness; never real QNX evidence
 make cases        # regenerate the UI's evidence cases from real runs
 make clean

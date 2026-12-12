@@ -156,6 +156,22 @@ $VERIFY "$TMP/b1_tamper_art" >"$TMP/vt1.txt" 2>&1
 expect_exit 3 $? "tampered artifact blob rejected"
 grep -q "DIGEST_MISMATCH" "$TMP/vt1.txt"; ok $? "artifact tamper named DIGEST_MISMATCH"
 
+echo "== artifact identity across two different outputs =="
+printf 'one' >"$TMP/first"
+printf 'two' >"$TMP/second"
+$FUNES capture --out "$TMP/two-artifacts" --artifact "$TMP/first:file" \
+    --artifact "$TMP/second:file" -- /bin/true >"$TMP/two-capture.txt" 2>&1
+second_digest=$(sed -n 's/^artifact\.1\.sha256=//p' "$TMP/two-artifacts/manifest.txt")
+printf 'Six' >"$TMP/two-artifacts/blobs/sha256/$second_digest"
+$VERIFY "$TMP/two-artifacts" >"$TMP/two.txt"
+expect_exit 3 $? "same-size edit rejected"
+grep -Fx "artifact.1.name=$TMP/second" "$TMP/two.txt" && ! grep -q '^artifact.0.name=' "$TMP/two.txt"
+ok $? "diagnostic identifies only the matching recorded output"
+$VERIFY --json "$TMP/two-artifacts" >"$TMP/two.json"
+expect_exit 3 $? "JSON preserves mismatch exit status"
+python3 -c 'import json, sys; refs=json.load(open(sys.argv[1]))["artifact_references"]; assert [(r["index"], r["name"]) for r in refs] == [(1, sys.argv[2])]' "$TMP/two.json" "$TMP/second"
+ok $? "JSON identifies the matching artifact"
+
 echo "== tamper: one byte in stdout blob =="
 cp -r "$TMP/b1" "$TMP/b1_tamper_out"
 OUTD=$(grep "^build.stdout_sha256=" "$TMP/b1/manifest.txt" | cut -d= -f2)

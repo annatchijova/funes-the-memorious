@@ -40,8 +40,10 @@ make cases                # regenerates showcase/minimal/src/cases.json from rea
 ./bin/funes doctor --json
 ```
 
-Observed test outcome: **166 PASS, 0 FAIL** (`RESULT: pass=166 fail=0`, suite
-exit 0). The SHA-256 path is checked against the published `abc` vector.
+Observed test outcome: **170 PASS, 0 FAIL** (`RESULT: pass=170 fail=0`, suite
+exit 0). In SIFT the verifier accepted the retained QNX x86-64 cross-build,
+identified the recorded executable path in the one-byte-modified copy (exit 3),
+and accepted the original again. The SHA-256 path is checked against the published `abc` vector.
 
 `make cases` ran and wrote `showcase/minimal/src/cases.json`: C01-C07 executed
 for real and verified (`VERIFIED_HOST_ONLY`). C08 now carries the retained SIFT
@@ -86,7 +88,7 @@ bundle is supplied again (or `FUNES_DROP_QNX_CASE=1` is set deliberately).
 | QNX 8 target compiled | Actual compiler and binary | FUNES captures for x86-64 and AArch64; persistent x86-64 bundle retained in SIFT | PARTIAL (real builds captured; C08 handoff complete, saved verifier output regenerated and current) |
 | QNX QEMU/runtime | Actual execution evidence | Not attempted | NOT_RUN |
 | README quick start | Executed as written | `make`, `make test`, and `./bin/funes doctor` run on this host | DONE (`VERIFIED_HOST_ONLY`) |
-| Security tests | Passed/failed counts | Hostile cases above are part of the 166-check suite | DONE (`VERIFIED_HOST_ONLY`) |
+| Security tests | Passed/failed counts | Hostile cases above are part of the 170-check suite | DONE (`VERIFIED_HOST_ONLY`) |
 | Bundle comparison | Material diff with verification first | `funes compare`: identical exit 0, changed source/artifact named, tampered input exit 2 | DONE (`VERIFIED_HOST_ONLY`) |
 | Red Team Round 1 | Findings fixed and re-induced | RT-01..RT-06 (+RT-02 follow-up) in suite; report in `docs/security/RED-TEAM-ROUND-1.md` | DONE (`VERIFIED_HOST_ONLY`) |
 | Host-vs-target test records | Every test record carries runtime=host\|target, enforced | Required key, invalid/missing token -> exit 2 `BUNDLE_INVALID`; collector always writes `host` (no real QNX execution path yet) | DONE (`VERIFIED_HOST_ONLY`) |
@@ -105,7 +107,7 @@ bundle is supplied again (or `FUNES_DROP_QNX_CASE=1` is set deliberately).
 
 ## Test accounting
 
-- Actually run: 166 host checks (unit-via-CLI, integration, adversarial;
+- Actually run: 170 host checks (unit-via-CLI, integration, adversarial;
   Level 3 signing/trust, Level 5 comparison, Red Team Round 1 regressions
   RT-01..RT-06 plus the RT-02 follow-up, Red Team Round 2 regressions
   (RT2-04), Level 4 host-only test-evidence checks, the timeout regression
