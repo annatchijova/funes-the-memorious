@@ -114,9 +114,13 @@ function renderVerifier(run: VerifierRun | null): void {
   caseVerifier.replaceChildren(command, exit, output);
 }
 
+function visibleTitle(item: CaseData["cases"][number]): string {
+  return item.id === "C09" && item.state === "NOT_RUN" ? "QNX target execution · not run" : item.title;
+}
+
 function renderCase(data: CaseData, id: string): void {
   const evidenceCase = data.cases.find((candidate) => candidate.id === id) ?? data.cases[0];
-  caseTitle.textContent = `${evidenceCase.id} · ${evidenceCase.title}`;
+  caseTitle.textContent = `${evidenceCase.id} · ${visibleTitle(evidenceCase)}`;
   caseSummary.textContent = evidenceCase.summary;
   caseStatus.textContent = evidenceCase.statusLabel;
   caseStatus.dataset.state = evidenceCase.state;
@@ -175,14 +179,21 @@ async function main(): Promise<void> {
   for (const evidenceCase of data.cases) {
     const option = document.createElement("option");
     option.value = evidenceCase.id;
-    option.textContent = `${evidenceCase.id} · ${evidenceCase.title}`;
+    option.textContent = `${evidenceCase.id} · ${visibleTitle(evidenceCase)}`;
     caseSelect.append(option);
   }
 
   renderProvenance(data);
-  caseSelect.value = data.cases[0].id;
+  caseSelect.value = (data.cases.find(item => item.id === "C05") ?? data.cases[0]).id;
+  const inspect = requireElement<HTMLButtonElement>("#inspect-qnx");
+  inspect.hidden = !data.cases.some(item => item.id === "C08");
+  inspect.addEventListener("click", () => {
+    caseSelect.value = "C08";
+    renderCase(data, caseSelect.value);
+    caseTitle.focus();
+  });
   caseSelect.addEventListener("change", () => renderCase(data, caseSelect.value));
-  renderCase(data, data.cases[0].id);
+  renderCase(data, caseSelect.value);
 }
 
 void main();

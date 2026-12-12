@@ -72,7 +72,8 @@ body { background: radial-gradient(ellipse at 78% 0%, #15342f 0, transparent 38r
 .masthead::after { content: ""; position: absolute; right: 3%; top: -10rem; width: 28rem; aspect-ratio: 1; border: 1px solid #6ed8b633; border-radius: 50%; box-shadow: 0 0 0 3rem #6ed8b60a, 0 0 0 6rem #6ed8b608, inset 0 0 5rem #6ed8b60b; pointer-events: none; }
 .masthead > * { position: relative; z-index: 1; }
 h1 { font-size: clamp(3.4rem, 8vw, 7.4rem); }
-.repo-note { color: #9db4aa; line-height: 1.8; letter-spacing: .12em; }
+.inspect-qnx { justify-self: start; flex-shrink: 0; padding: .8rem 1.2rem; border: 1px solid #8dd7c4; border-radius: .4rem; background: #122822; color: #baf4df; font: inherit; cursor: pointer; }
+.inspect-qnx:focus-visible { outline: 3px solid #f5c36b; outline-offset: 3px; }
 .case-picker { max-width: none; grid-template-columns: 1fr minmax(15rem, 32rem); align-items: center; padding: 1rem 0; }
 .case-panel { border-radius: .4rem; border-color: #365b51; background: linear-gradient(145deg, #14231f, #0d1518 52%); box-shadow: 0 2rem 5rem #0008, inset 0 1px #a4ffdb18; }
 .case-heading { border-bottom: 1px solid #406057; padding-bottom: 1rem; margin-bottom: 1.5rem; }

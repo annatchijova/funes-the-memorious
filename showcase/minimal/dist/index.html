@@ -12,10 +12,10 @@
       <header class="masthead">
         <div>
           <p class="eyebrow">FUNES <span aria-hidden="true"> / </span> EVIDENCE OBSERVATORY</p>
-          <h1>What actually happened?</h1>
-          <p class="lede">Choose a case. See the real command, what was observed, what the verifier said, and the boundary of the claim.</p>
+          <h1>Which file changed?</h1>
+          <p class="lede">Inspect a one-byte change in a recorded build artifact, then see what the independent verifier reported.</p>
         </div>
-        <p class="repo-note">INDEPENDENT VERIFICATION<br>BUILT FOR THE UNSEEN</p>
+        <button id="inspect-qnx" class="inspect-qnx" type="button" hidden>Inspect the QNX build</button>
       </header>
 
       <section class="case-picker" aria-labelledby="picker-title">
@@ -29,7 +29,7 @@
         <div class="case-heading">
           <div>
             <p class="eyebrow">Selected case</p>
-            <h2 id="case-title"></h2>
+            <h2 id="case-title" tabindex="-1"></h2>
           </div>
           <span id="case-status" class="status"></span>
         </div>
@@ -67,7 +67,7 @@
           <p id="limitations-note" class="limitations"></p>
           <p id="provenance-note" class="provenance"></p>
         </div>
-        <a href="../../../docs/TEST-CASES.md">Read the full case plan</a>
+        <a href="https://github.com/annatchijova/funes-the-memorious/blob/main/docs/TEST-CASES.md">Read the full case plan</a>
       </footer>
     </main>
     <script src="app.js"></script>
