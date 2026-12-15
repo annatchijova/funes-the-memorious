@@ -40,6 +40,11 @@ The screenshots below show the judge-facing showcase, the evidence cases, and th
   <img src="visual/terminal.png" alt="Terminal showing Funes verification over SSH" width="48%">
 </p>
 
+**Showcases**
+
+- [Original showcase](https://funes-the-memorious-showcase.vercel.app/)
+- [Current showcase](https://showcase-mu-khaki.vercel.app/)
+
 ---
 
 ## The problem
