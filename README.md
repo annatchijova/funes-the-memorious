@@ -16,6 +16,30 @@ Repository: `annatchijova/funes-the-memorious`. License: MIT (see [LICENSE](LICE
 
 The name comes from Borges' character who forgets nothing. This tool tries to do the opposite of vague recollection: it remembers exactly what was collected, shows where each record came from, and states plainly where certainty stops. It is not a memory of success. It is evidence that can be challenged.
 
+## Demo snapshots
+
+The screenshots below show the judge-facing showcase, the evidence cases, and the local QNX/Funes verification flow.
+
+<p align="center">
+  <img src="visual/1.png" alt="Funes public showcase hero" width="48%">
+  <img src="visual/5.png" alt="Funes evidence console with valid integrity" width="48%">
+</p>
+
+<p align="center">
+  <img src="visual/6.png" alt="Funes evidence console after a one-byte mutation" width="48%">
+  <img src="visual/4.png" alt="Funes C01 real host build succeeds evidence case" width="48%">
+</p>
+
+<p align="center">
+  <img src="visual/2.png" alt="Funes C03 real test failure is preserved evidence case" width="48%">
+  <img src="visual/3.png" alt="Funes C05 real bundle mutation is rejected evidence case" width="48%">
+</p>
+
+<p align="center">
+  <img src="visual/terminal2.png" alt="Terminal showing QNX build and Funes capture output" width="48%">
+  <img src="visual/terminal.png" alt="Terminal showing Funes verification over SSH" width="48%">
+</p>
+
 ---
 
 ## The problem
