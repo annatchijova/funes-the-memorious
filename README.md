@@ -1,6 +1,10 @@
-English · [Español](README_ES.md) · [Live demo](https://funes-the-memorious-showcase.vercel.app) · [Showcase](showcase/index.html) · [Minimal evidence UI](showcase/minimal/dist/index.html) · [QNX/SIFT integration](docs/QNX-SIFT-INTEGRATION.md) · [Red-team round](docs/RED-TEAM-ROUND-2026-11.md) · [Technical README](docs/architecture/ARCHITECTURE.md)
+English · [Español](README_ES.md) · [Live demo](https://showcase-mu-khaki.vercel.app) · [Showcase](showcase/index.html) · [Minimal evidence UI](showcase/minimal/dist/index.html) · [QNX/SIFT integration](docs/QNX-SIFT-INTEGRATION.md) · [Red-team round](docs/RED-TEAM-ROUND-2026-11.md) · [Technical README](docs/architecture/ARCHITECTURE.md)
 
 # FUNES THE MEMORIOUS
+
+<p align="center">
+  <img src="visual/3410bc63-d5a3-46f1-bb3e-6b2870137845.png" alt="Funes the Memorious logo" width="900">
+</p>
 
 > **Your software passed the tests. Can you prove it?**
 >
