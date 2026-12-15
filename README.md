@@ -16,6 +16,12 @@ Repository: `annatchijova/funes-the-memorious`. License: MIT (see [LICENSE](LICE
 
 The name comes from Borges' character who forgets nothing. This tool tries to do the opposite of vague recollection: it remembers exactly what was collected, shows where each record came from, and states plainly where certainty stops. It is not a memory of success. It is evidence that can be challenged.
 
+**Links** 
+
+https://funes-the-memorious-showcase.vercel.app/
+
+https://showcase-mu-khaki.vercel.app/
+
 ---
 
 ## The problem
